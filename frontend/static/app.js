@@ -917,6 +917,32 @@ function wireEvents() {
     }
   });
 
+  // Browse buttons (native folder picker)
+  document.querySelectorAll('.btn-browse').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const targetId = btn.getAttribute('data-target');
+      const title = btn.getAttribute('data-title') || 'Select Folder';
+      btn.disabled = true;
+      btn.textContent = 'Opening...';
+      try {
+        const result = await fetchJSON('/api/pick-folder', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title }),
+        });
+        if (result.path) {
+          el(targetId).value = result.path;
+          el(targetId).dispatchEvent(new Event('input'));
+        }
+      } catch (err) {
+        showToast('Could not open folder picker', { type: 'error' });
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg> Browse';
+      }
+    });
+  });
+
   // Sort job
   el('startJob').addEventListener('click', () => startJob().catch(showError));
 

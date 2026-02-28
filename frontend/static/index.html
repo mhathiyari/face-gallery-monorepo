@@ -136,7 +136,13 @@
           <p>Add folders containing your sorted photos to browse people.</p>
         </div>
         <div class="form-row owner-only" id="collectionFormRow">
-          <input id="collectionPath" type="text" placeholder="/path/to/sorted_output" class="form-input" aria-label="Collection folder path" />
+          <div class="input-with-browse">
+            <input id="collectionPath" type="text" placeholder="/path/to/sorted_output" class="form-input" aria-label="Collection folder path" />
+            <button type="button" class="btn btn-outline btn-browse" data-target="collectionPath" data-title="Select collection folder" aria-label="Browse for folder">
+              <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+              Browse
+            </button>
+          </div>
           <button id="addCollection" class="btn btn-primary">Add collection</button>
         </div>
         <div id="collectionsEmpty" class="collections-empty hidden">
@@ -183,11 +189,23 @@
         <div class="form-card">
           <div class="form-group">
             <label class="form-label" for="inputFolder">Input folder</label>
-            <input id="inputFolder" type="text" placeholder="/path/to/photos" class="form-input" />
+            <div class="input-with-browse">
+              <input id="inputFolder" type="text" placeholder="/path/to/photos" class="form-input" />
+              <button type="button" class="btn btn-outline btn-browse" data-target="inputFolder" data-title="Select input photos folder" aria-label="Browse for input folder">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                Browse
+              </button>
+            </div>
           </div>
           <div class="form-group">
             <label class="form-label" for="outputFolder">Output folder</label>
-            <input id="outputFolder" type="text" placeholder="/path/to/sorted_output" class="form-input" />
+            <div class="input-with-browse">
+              <input id="outputFolder" type="text" placeholder="/path/to/sorted_output" class="form-input" />
+              <button type="button" class="btn btn-outline btn-browse" data-target="outputFolder" data-title="Select output folder" aria-label="Browse for output folder">
+                <svg viewBox="0 0 20 20" fill="currentColor" width="16" height="16" aria-hidden="true"><path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z"/></svg>
+                Browse
+              </button>
+            </div>
           </div>
           <button id="startJob" class="btn btn-primary">Start sorting</button>
         </div>

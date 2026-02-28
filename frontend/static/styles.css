@@ -931,6 +931,31 @@ input:checked + .slider::before {
   cursor: not-allowed;
 }
 
+.input-with-browse {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex: 1 1 auto;
+}
+
+.input-with-browse .form-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.btn-browse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 10px 14px;
+}
+
+.btn-browse svg {
+  opacity: .7;
+}
+
 .form-card {
   background: var(--surface);
   border: 1px solid var(--border-light);

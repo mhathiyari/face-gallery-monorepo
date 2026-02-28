@@ -1064,6 +1064,71 @@ def face_representative(collection_id: str, person_id: str) -> Any:
         return response
 
 
+@app.route("/api/pick-folder", methods=["POST"])
+def pick_folder() -> Any:
+    """Open a native folder picker dialog and return the selected path."""
+    import platform
+    payload = request.get_json(force=True) if request.is_json else {}
+    title = payload.get("title", "Select Folder")
+
+    selected = None
+    system = platform.system()
+
+    if system == "Darwin":
+        result = subprocess.run(
+            ["osascript", "-e",
+             f'set f to POSIX path of (choose folder with prompt "{title}")\nreturn f'],
+            capture_output=True, text=True, timeout=120,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            selected = result.stdout.strip().rstrip("/")
+
+    elif system == "Linux":
+        # Try zenity (GTK), then kdialog (KDE), then tkinter as fallback
+        if shutil.which("zenity"):
+            result = subprocess.run(
+                ["zenity", "--file-selection", "--directory", "--title", title],
+                capture_output=True, text=True, timeout=120,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                selected = result.stdout.strip()
+        elif shutil.which("kdialog"):
+            result = subprocess.run(
+                ["kdialog", "--getexistingdirectory", os.path.expanduser("~"), "--title", title],
+                capture_output=True, text=True, timeout=120,
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                selected = result.stdout.strip()
+        else:
+            try:
+                import tkinter as tk
+                from tkinter import filedialog
+                root = tk.Tk()
+                root.withdraw()
+                root.attributes("-topmost", True)
+                selected = filedialog.askdirectory(title=title)
+                root.destroy()
+            except Exception:
+                return jsonify({"error": "No folder picker available. Install zenity, kdialog, or python3-tk."}), 501
+
+    else:
+        # Windows or other — try tkinter
+        try:
+            import tkinter as tk
+            from tkinter import filedialog
+            root = tk.Tk()
+            root.withdraw()
+            root.attributes("-topmost", True)
+            selected = filedialog.askdirectory(title=title)
+            root.destroy()
+        except Exception:
+            return jsonify({"error": "Folder picker not available on this platform"}), 501
+
+    if not selected:
+        return jsonify({"path": None})
+    return jsonify({"path": selected})
+
+
 @app.route("/api/reset-uploads", methods=["POST"])
 def reset_uploads() -> Any:
     uploads_dir = _get_uploads_dir()
