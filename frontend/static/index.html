@@ -3,99 +3,274 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Face Search Viewer</title>
+    <title>Face Gallery</title>
+    <meta name="description" content="Face Gallery - Privacy-first photo organizer that sorts your photos by the people in them." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <div class="grain"></div>
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Face Search Viewer</p>
-        <h1>Local Collections, Shared on LAN</h1>
+    <!-- Mobile overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay" role="presentation"></div>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-top">
+        <div class="sidebar-brand">
+          <svg class="brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="var(--accent)" />
+            <circle cx="12" cy="13" r="3.5" fill="#fff" />
+            <circle cx="20" cy="13" r="3.5" fill="#fff" />
+            <path d="M10 21c0-3.3 2.7-5 6-5s6 1.7 6 5" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span class="brand-name">Face Gallery</span>
+        </div>
+        <span class="brand-tagline">Your photos. Your rules.</span>
       </div>
-      <div class="owner-toggle">
-        <label class="switch">
-          <input type="checkbox" id="ownerMode" />
-          <span class="slider"></span>
-        </label>
-        <span>Owner mode</span>
+
+      <nav class="sidebar-nav" aria-label="Page navigation">
+        <button class="nav-item active" data-nav="people" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" />
+          </svg>
+          <span>People</span>
+        </button>
+        <button class="nav-item" data-nav="collections">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M2 6a2 2 0 012-2h5l2 2h5a2 2 0 012 2v6a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" />
+          </svg>
+          <span>Collections</span>
+        </button>
+        <button class="nav-item" data-nav="search">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+          </svg>
+          <span>Search</span>
+        </button>
+        <button class="nav-item owner-only" data-nav="sort">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M3 3a1 1 0 000 2h11a1 1 0 100-2H3zm0 4a1 1 0 000 2h7a1 1 0 100-2H3zm0 4a1 1 0 000 2h4a1 1 0 100-2H3z" />
+          </svg>
+          <span>Sort Job</span>
+        </button>
+        <button class="nav-item owner-only" data-nav="share">
+          <svg class="nav-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d="M15 8a3 3 0 10-2.977-2.63l-4.94 2.47a3 3 0 100 4.319l4.94 2.47a3 3 0 10.895-1.789l-4.94-2.47a3.027 3.027 0 000-.74l4.94-2.47C13.456 7.68 14.19 8 15 8z" />
+          </svg>
+          <span>Share</span>
+        </button>
+
+        <!-- Collections list in sidebar -->
+        <div class="sidebar-section">
+          <button class="sidebar-section-toggle" id="collectionsToggle" aria-expanded="true">
+            <svg class="chevron-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+            <span>Collections</span>
+          </button>
+          <div class="sidebar-collection-list" id="sidebarCollections" role="list"></div>
+        </div>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="owner-toggle">
+          <label class="switch" aria-label="Toggle owner mode">
+            <input type="checkbox" id="ownerMode" />
+            <span class="slider"></span>
+          </label>
+          <span class="owner-label">Owner mode</span>
+        </div>
       </div>
-    </header>
+    </aside>
 
-    <main class="layout">
-      <section class="panel">
-        <h2>Collections</h2>
-        <div class="collection-form">
-          <input id="collectionPath" type="text" placeholder="/path/to/sorted_output" />
-          <button id="addCollection">Add collection</button>
+    <!-- Main content -->
+    <div class="main-wrapper">
+      <!-- Top bar -->
+      <header class="topbar">
+        <button class="hamburger" id="hamburgerBtn" aria-label="Toggle sidebar menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+        <nav class="breadcrumb" id="breadcrumb" aria-label="Breadcrumb">
+          <span class="breadcrumb-item">People</span>
+        </nav>
+        <div class="topbar-actions">
+          <select id="sortMode" class="sort-select" aria-label="Sort people by">
+            <option value="name">Sort by name</option>
+            <option value="size">Sort by size</option>
+          </select>
+          <button class="icon-btn" id="refreshPeople" title="Refresh people list" aria-label="Refresh">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" />
+            </svg>
+          </button>
         </div>
-        <div id="collectionsList" class="list"></div>
+      </header>
+
+      <!-- Page: People -->
+      <section class="page active" id="pagePeople" aria-label="People">
+        <div class="loading-bar hidden" id="peopleLoading"></div>
+        <div class="page-empty" id="peopleEmpty">
+          <svg class="empty-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <circle cx="32" cy="32" r="30" stroke="var(--border)" stroke-width="2" />
+            <circle cx="32" cy="26" r="8" stroke="var(--text-muted)" stroke-width="2" />
+            <path d="M16 52c0-8.837 7.163-16 16-16s16 7.163 16 16" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <h3>No people yet</h3>
+          <p>Select a collection from the sidebar to browse the people in your photos.</p>
+        </div>
+        <div id="peopleGrid" class="people-grid"></div>
       </section>
 
-      <section class="panel">
-        <h2>Sort Job</h2>
-        <div class="job-form">
-          <input id="inputFolder" type="text" placeholder="/path/to/photos" />
-          <input id="outputFolder" type="text" placeholder="/path/to/sorted_output" />
-          <button id="startJob">Start sorting</button>
+      <!-- Page: Collections -->
+      <section class="page" id="pageCollections" aria-label="Collections">
+        <div class="page-header">
+          <h2>Collections</h2>
+          <p>Add folders containing your sorted photos to browse people.</p>
         </div>
-        <div class="job-status">
-          <p id="jobState">No job running.</p>
-          <pre id="jobLogs"></pre>
+        <div class="form-row owner-only" id="collectionFormRow">
+          <input id="collectionPath" type="text" placeholder="/path/to/sorted_output" class="form-input" aria-label="Collection folder path" />
+          <button id="addCollection" class="btn btn-primary">Add collection</button>
         </div>
+        <div id="collectionsEmpty" class="collections-empty hidden">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M4 12a4 4 0 014-4h10l4 4h14a4 4 0 014 4v20a4 4 0 01-4 4H8a4 4 0 01-4-4V12z" stroke="var(--text-muted)" stroke-width="2" fill="none" />
+          </svg>
+          <h3>No collections</h3>
+          <p>Add a sorted photo folder to get started.</p>
+        </div>
+        <div id="collectionsList" class="collections-list"></div>
       </section>
 
-      <section class="panel span-2">
-        <div class="section-header">
-          <h2>People</h2>
-          <div class="filters">
-            <select id="sortMode">
-              <option value="name">Sort by name</option>
-              <option value="size">Sort by size</option>
-            </select>
-            <button id="refreshPeople">Refresh</button>
-          </div>
+      <!-- Page: Search -->
+      <section class="page" id="pageSearch" aria-label="Search">
+        <div class="page-header">
+          <h2>Find Person</h2>
+          <p>Upload a photo to find matching people across your collection.</p>
         </div>
-        <div id="peopleGrid" class="grid"></div>
-      </section>
-
-      <section class="panel span-2">
-        <div class="section-header">
-          <h2>Person Detail</h2>
-          <div class="detail-actions">
-            <label class="mode-toggle">
-              <input type="checkbox" id="cropMode" checked />
-              <span>Show face crops</span>
+        <div class="search-form-area">
+          <div class="form-row">
+            <label class="file-upload-label" id="fileUploadLabel">
+              <svg viewBox="0 0 20 20" fill="currentColor" class="upload-icon" aria-hidden="true">
+                <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd" />
+              </svg>
+              <span id="fileUploadText">Choose an image...</span>
+              <input id="searchImage" type="file" accept="image/*" />
             </label>
-            <input id="personLabel" type="text" placeholder="Rename person" />
-            <button id="saveLabel">Save label</button>
+            <button id="runSearch" class="btn btn-primary">Search faces</button>
+          </div>
+          <div class="search-preview" id="searchPreview">
+            <p class="preview-label">Selected image:</p>
+            <img id="searchPreviewImg" src="" alt="Selected search image" />
+          </div>
+          <div id="searchResult" class="search-result"></div>
+        </div>
+      </section>
+
+      <!-- Page: Sort Job -->
+      <section class="page" id="pageSort" aria-label="Sort Job">
+        <div class="page-header">
+          <h2>Sort Job</h2>
+          <p>Run face recognition to sort photos into per-person folders.</p>
+        </div>
+        <div class="form-card">
+          <div class="form-group">
+            <label class="form-label" for="inputFolder">Input folder</label>
+            <input id="inputFolder" type="text" placeholder="/path/to/photos" class="form-input" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="outputFolder">Output folder</label>
+            <input id="outputFolder" type="text" placeholder="/path/to/sorted_output" class="form-input" />
+          </div>
+          <button id="startJob" class="btn btn-primary">Start sorting</button>
+        </div>
+        <div class="job-status-card">
+          <p class="job-state" id="jobState">
+            <span class="status-dot idle"></span>
+            <span id="jobStateText">No job running.</span>
+          </p>
+          <pre class="job-logs" id="jobLogs"></pre>
+        </div>
+      </section>
+
+      <!-- Page: Share -->
+      <section class="page" id="pageShare" aria-label="Share">
+        <div class="page-header">
+          <h2>Sharing</h2>
+          <p>Upload your gallery to Google Drive and share links with guests.</p>
+        </div>
+        <div class="share-actions">
+          <button id="uploadGallery" class="btn btn-outline">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon" aria-hidden="true">
+              <path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+            </svg>
+            Upload gallery (one link)
+          </button>
+          <button id="uploadPeople" class="btn btn-outline">
+            <svg viewBox="0 0 20 20" fill="currentColor" class="btn-icon" aria-hidden="true">
+              <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z" />
+            </svg>
+            Upload people (links per person)
+          </button>
+        </div>
+        <div class="share-status-area">
+          <div id="shareEmpty" class="share-empty">
+            <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <circle cx="24" cy="16" r="6" stroke="var(--text-muted)" stroke-width="2" />
+              <path d="M12 38c0-6.627 5.373-12 12-12s12 5.373 12 12" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" />
+              <path d="M34 12l6 6-6 6" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M40 18H30" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <h3>No shared links yet</h3>
+            <p>Upload your gallery to create shareable links for your guests.</p>
+          </div>
+          <p class="share-state hidden" id="shareStatus">No uploads yet.</p>
+          <div id="shareLinks" class="share-links"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Drawer: Person Detail -->
+    <div class="drawer-overlay" id="drawerOverlay" role="presentation"></div>
+    <aside class="drawer" id="personDrawer" role="dialog" aria-label="Person detail" aria-hidden="true">
+      <div class="drawer-header">
+        <div class="drawer-title-row">
+          <h2 class="drawer-title" id="drawerPersonName">Person</h2>
+          <button class="drawer-close" id="drawerClose" aria-label="Close person detail">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+            </svg>
+          </button>
+        </div>
+        <p class="drawer-meta" id="drawerMeta"></p>
+        <div class="drawer-actions">
+          <label class="toggle-row">
+            <label class="switch switch-sm">
+              <input type="checkbox" id="cropMode" checked />
+              <span class="slider"></span>
+            </label>
+            <span>Face crops</span>
+          </label>
+          <div class="drawer-label-form owner-only" id="drawerLabelForm">
+            <input id="personLabel" type="text" placeholder="Rename person..." class="form-input form-input-sm" aria-label="Person label" />
+            <button id="saveLabel" class="btn btn-sm btn-primary">Save</button>
           </div>
         </div>
-        <div id="personMeta" class="meta"></div>
-        <div id="personImages" class="grid images"></div>
-      </section>
+      </div>
+      <div class="drawer-body">
+        <div id="personImages" class="person-images-grid"></div>
+      </div>
+    </aside>
 
-      <section class="panel span-2">
-        <h2>Find Person</h2>
-        <div class="search-form">
-          <input id="searchImage" type="file" accept="image/*" />
-          <button id="runSearch">Search</button>
-        </div>
-        <div id="searchResult" class="search-result"></div>
-      </section>
-
-      <section class="panel span-2">
-        <h2>Sharing</h2>
-        <div class="share-form">
-          <button id="uploadGallery">Upload gallery (one link)</button>
-          <button id="uploadPeople">Upload people (links per person)</button>
-        </div>
-        <div class="share-status">
-          <p id="shareStatus">No uploads yet.</p>
-          <div id="shareLinks"></div>
-        </div>
-      </section>
-    </main>
+    <!-- Toast container (supports stacking) -->
+    <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
     <script src="/app.js"></script>
   </body>
