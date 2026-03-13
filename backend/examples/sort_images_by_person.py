@@ -13,7 +13,7 @@ Usage:
 
 import sys
 from pathlib import Path
-import shutil
+import os
 import json
 # Clustering parameters
 metric_param = 'cosine'  # Distance metric: 'cosine' (recommended) or 'euclidean'
@@ -158,7 +158,7 @@ def sort_images_by_person(input_folder: str, output_folder: str, min_confidence:
         # Get unique images in this cluster
         images_in_cluster = set(str(f.image_path) for f in faces_in_cluster)
 
-        # Copy images to person folder
+        # Symlink images to person folder
         for img_path in images_in_cluster:
             src = Path(img_path)
             if src.exists():
@@ -166,11 +166,11 @@ def sort_images_by_person(input_folder: str, output_folder: str, min_confidence:
 
                 # Handle duplicate filenames
                 counter = 1
-                while dst.exists():
+                while dst.exists() or dst.is_symlink():
                     dst = person_folder / f"{src.stem}_{counter}{src.suffix}"
                     counter += 1
 
-                shutil.copy2(src, dst)
+                os.symlink(src.resolve(), dst)
                 sorted_count += 1
 
         print(f"   Person {cluster_id}: {len(faces_in_cluster)} faces, {len(images_in_cluster)} images -> {person_folder.name}/")
@@ -186,10 +186,10 @@ def sort_images_by_person(input_folder: str, output_folder: str, min_confidence:
             if src.exists():
                 dst = noise_folder / src.name
                 counter = 1
-                while dst.exists():
+                while dst.exists() or dst.is_symlink():
                     dst = noise_folder / f"{src.stem}_{counter}{src.suffix}"
                     counter += 1
-                shutil.copy2(src, dst)
+                os.symlink(src.resolve(), dst)
 
         print(f"   Unmatched: {len(noise_faces)} faces, {len(noise_images)} images -> unmatched/")
 

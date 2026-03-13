@@ -12,7 +12,7 @@ JobManager, stdout is captured automatically.
 from __future__ import annotations
 
 import json
-import shutil
+import os
 from collections import defaultdict
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -175,10 +175,10 @@ def sort_images_by_person(
             if src.exists():
                 dst = person_folder / src.name
                 counter = 1
-                while dst.exists():
+                while dst.exists() or dst.is_symlink():
                     dst = person_folder / f"{src.stem}_{counter}{src.suffix}"
                     counter += 1
-                shutil.copy2(src, dst)
+                os.symlink(src.resolve(), dst)
                 sorted_count += 1
 
         print(
@@ -197,10 +197,10 @@ def sort_images_by_person(
             if src.exists():
                 dst = noise_folder / src.name
                 counter = 1
-                while dst.exists():
+                while dst.exists() or dst.is_symlink():
                     dst = noise_folder / f"{src.stem}_{counter}{src.suffix}"
                     counter += 1
-                shutil.copy2(src, dst)
+                os.symlink(src.resolve(), dst)
 
         print(
             f"   Unmatched: {len(noise_faces)} faces, "
