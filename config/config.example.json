@@ -46,6 +46,15 @@
     "_comment": "Set enabled to true and provide OAuth credentials for Google Drive sharing"
   },
 
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "port": 587,
+    "username": "",
+    "password": "",
+    "from_address": "",
+    "_comment": "Optional. Keep real SMTP secrets in config/portal.local.json or environment variables"
+  },
+
   "security": {
     "root_dir": "~",
     "_comment": "Root directory for file access security. All file operations must be within this directory. Set to '~' for home directory or '/' to allow access to entire filesystem (use with caution)"

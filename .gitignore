@@ -57,6 +57,7 @@ data/uploads/*
 
 # Config files (keep examples)
 config/config.json
+config/portal.local.json
 .env
 
 # Credentials

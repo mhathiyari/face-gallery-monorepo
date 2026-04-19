@@ -6,6 +6,7 @@ Loads from unified config in ../config/ directory or ~/.face-gallery/.
 import json
 import os
 from pathlib import Path
+from typing import Any
 
 # Try to import canonical path resolution from the installed package.
 # Falls back gracefully when face_search is not installed (e.g. raw dev mode
@@ -29,25 +30,23 @@ def load_config():
     Load configuration from config/config.json.
     Falls back to config.example.json if config.json doesn't exist.
     """
-    # If face_search.paths is available, use its canonical config path first
-    if _HAS_PATHS:
-        pkg_path = _pkg_config_path()
-        if pkg_path.is_file():
-            with open(pkg_path, 'r') as f:
-                config = json.load(f)
-            print(f"[CONFIG] Loaded config from: {pkg_path}")
-            return _process_config(config)
+    repo_config_path = Path(__file__).parent.parent / "config" / "config.json"
 
-    # Try to find config directory (original search order)
+    # Try to find config directory.
+    # Prefer repo-local config in development so local edits in the workspace
+    # take effect immediately. Fall back to the canonical package data home
+    # path for installed usage.
     config_paths = [
         Path("/app/config/config.json"),  # Docker path
-        Path(__file__).parent.parent / "config" / "config.json",  # Manual install
+        repo_config_path,  # Repo/dev mode
         Path.home() / "face-gallery" / "config" / "config.json",  # Alternative
     ]
+    if _HAS_PATHS:
+        config_paths.append(_pkg_config_path())
 
     example_paths = [
         Path("/app/config/config.example.json"),
-        Path(__file__).parent.parent / "config" / "config.example.json",
+        repo_config_path.parent / "config.example.json",
     ]
 
     # Try to load config.json
@@ -56,6 +55,7 @@ def load_config():
             with open(config_path, 'r') as f:
                 config = json.load(f)
             print(f"[CONFIG] Loaded config from: {config_path}")
+            config = _apply_local_overrides(config, config_path.parent)
             return _process_config(config)
 
     # Fall back to example config
@@ -65,11 +65,42 @@ def load_config():
                 config = json.load(f)
             print(f"[CONFIG] Using example config from: {example_path}")
             print("[CONFIG] WARNING: Copy config.example.json to config.json and customize it!")
+            config = _apply_local_overrides(config, example_path.parent)
             return _process_config(config)
 
     # No config found, return defaults
     print("[CONFIG] WARNING: No config file found, using defaults")
-    return get_default_config()
+    config = get_default_config()
+    return _process_config(config)
+
+
+def _merge_dicts(base: dict[str, Any], overrides: dict[str, Any]) -> dict[str, Any]:
+    """Recursively merge overrides into base."""
+    merged = dict(base)
+    for key, value in overrides.items():
+        current = merged.get(key)
+        if isinstance(current, dict) and isinstance(value, dict):
+            merged[key] = _merge_dicts(current, value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def _apply_local_overrides(config: dict[str, Any], config_dir: Path) -> dict[str, Any]:
+    """
+    Apply gitignored local-only overrides from portal.local.json when present.
+
+    This file is intended for secrets and machine-specific settings such as
+    SMTP credentials used for portal/testing workflows.
+    """
+    local_override_path = config_dir / "portal.local.json"
+    if not local_override_path.is_file():
+        return config
+
+    with open(local_override_path, 'r') as f:
+        local_overrides = json.load(f)
+    print(f"[CONFIG] Loaded local overrides from: {local_override_path}")
+    return _merge_dicts(config, local_overrides)
 
 
 def _process_config(config):
@@ -157,6 +188,13 @@ def get_default_config():
                 "token_path": "./token.json",
                 "enabled": False,
             },
+            "smtp": {
+                "host": "smtp.gmail.com",
+                "port": 587,
+                "username": "",
+                "password": "",
+                "from_address": "",
+            },
             "security": {
                 "root_dir": "~",
             },
@@ -198,6 +236,13 @@ def get_default_config():
             "token_path": "./token.json",
             "enabled": False
         },
+        "smtp": {
+            "host": "smtp.gmail.com",
+            "port": 587,
+            "username": "",
+            "password": "",
+            "from_address": ""
+        },
         "security": {
             "root_dir": "~"
         }
@@ -223,6 +268,11 @@ def get_env_overrides():
         'BATCH_SIZE': ('indexing', 'batch_size'),
         'CLUSTERING_EPS': ('clustering', 'eps'),
         'CLUSTERING_MIN_SAMPLES': ('clustering', 'min_samples'),
+        'SMTP_HOST': ('smtp', 'host'),
+        'SMTP_PORT': ('smtp', 'port'),
+        'SMTP_USERNAME': ('smtp', 'username'),
+        'SMTP_PASSWORD': ('smtp', 'password'),
+        'SMTP_FROM_ADDRESS': ('smtp', 'from_address'),
     }
 
     for env_var, (section, key) in env_map.items():
@@ -233,6 +283,8 @@ def get_env_overrides():
 
             # Type conversion
             if key == 'port':
+                value = int(value)
+            elif key == 'smtp_port':
                 value = int(value)
             elif key == 'debug':
                 value = value.lower() in ('1', 'true', 'yes')

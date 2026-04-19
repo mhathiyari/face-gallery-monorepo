@@ -196,6 +196,11 @@ def _load_config() -> Dict[str, Any]:
         "face_search_root": unified_config.get("paths", {}).get("backend_root", ""),
         "drive_credentials_path": unified_config.get("drive", {}).get("credentials_path", str(APP_ROOT / "credentials.json")),
         "drive_token_path": unified_config.get("drive", {}).get("token_path", str(APP_ROOT / "token.json")),
+        "smtp_host": unified_config.get("smtp", {}).get("host", "smtp.gmail.com"),
+        "smtp_port": unified_config.get("smtp", {}).get("port", 587),
+        "smtp_username": unified_config.get("smtp", {}).get("username", ""),
+        "smtp_password": unified_config.get("smtp", {}).get("password", ""),
+        "smtp_from_address": unified_config.get("smtp", {}).get("from_address", ""),
 
         # Keep full config for new features
         "_unified": unified_config

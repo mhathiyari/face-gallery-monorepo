@@ -18,6 +18,29 @@ import click
 from face_search import __version__
 
 
+def _load_frontend_config() -> dict:
+    """Load shared app config, with dev-mode fallback."""
+    try:
+        from face_gallery_frontend.config_loader import get_config
+    except ImportError:
+        from face_search.paths import get_repo_root
+
+        repo_root = get_repo_root()
+        if repo_root is not None:
+            frontend_dir = str(repo_root / "frontend")
+            if frontend_dir not in sys.path:
+                sys.path.insert(0, frontend_dir)
+        try:
+            from config_loader import get_config  # type: ignore[no-redef]
+        except ImportError as exc:
+            raise click.ClickException(
+                "Cannot find the Face Gallery frontend config loader. "
+                "Install the package or run from the repo root."
+            ) from exc
+
+    return get_config()
+
+
 @click.group()
 def cli() -> None:
     """Face Gallery — sort your photos by the people in them."""
@@ -77,6 +100,13 @@ def init() -> None:
                 "token_path": "./token.json",
                 "enabled": False,
             },
+            "smtp": {
+                "host": "smtp.gmail.com",
+                "port": 587,
+                "username": "",
+                "password": "",
+                "from_address": "",
+            },
             "security": {
                 "root_dir": "~",
             },
@@ -93,12 +123,9 @@ def init() -> None:
 @click.option("--debug", is_flag=True, default=False, help="Enable Flask debug mode")
 def serve(host: str | None, port: int | None, debug: bool) -> None:
     """Start the Face Gallery web UI."""
-    # Try importing from installed package first, then fall back to dev mode
     try:
         from face_gallery_frontend.app import app
-        from face_gallery_frontend.config_loader import get_config
     except ImportError:
-        # Dev mode fallback — frontend/ not installed as a package
         from face_search.paths import get_repo_root
 
         repo_root = get_repo_root()
@@ -118,7 +145,7 @@ def serve(host: str | None, port: int | None, debug: bool) -> None:
             )
             raise SystemExit(1)
 
-    config = get_config()
+    config = _load_frontend_config()
     server_config = config.get("server", {})
 
     final_host = host or server_config.get("host", "0.0.0.0")
@@ -168,6 +195,29 @@ def sort(
 
     if result["persons"] == 0:
         raise SystemExit(1)
+
+
+@cli.command("test-email")
+@click.option("--to", "to_address", default=None, help="Recipient email (defaults to smtp.username)")
+@click.option("--subject", default="Face Gallery SMTP Test", help="Email subject")
+def test_email(to_address: str | None, subject: str) -> None:
+    """Send a test email using SMTP settings from config."""
+    from face_search.email_service import send_test_email
+
+    config = _load_frontend_config()
+    smtp_config = config.get("smtp", {})
+    recipient = to_address or smtp_config.get("username", "")
+    if not recipient:
+        raise click.ClickException(
+            "No recipient address available. Set smtp.username in config or pass --to."
+        )
+
+    try:
+        send_test_email(smtp_config, to_address=recipient, subject=subject)
+    except Exception as exc:
+        raise click.ClickException(f"Failed to send test email: {exc}") from exc
+
+    click.echo(f"Sent test email to {recipient}")
 
 
 @cli.command()

@@ -152,7 +152,16 @@ Notes:
 - Upload a photo of a person
 - View all matching photos across the collection
 
-### 4. Publish a Guest Portal Bundle
+### 4. Share Through Google Drive
+
+- Open the sharing page in the local app
+- Use `Upload gallery (one link)` for a single collection link
+- Use `Upload people (links per person)` for per-person links
+- On first use, complete the local Google OAuth flow to create `token.json`
+
+For the full Google Drive setup, troubleshooting, and first-run OAuth flow, see [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md).
+
+### 5. Publish a Guest Portal Bundle
 
 After you sort a collection, you can export a lightweight bundle for the separate guest-facing portal:
 
@@ -171,8 +180,9 @@ That bundle contains:
 - `thumbnails/person_###.webp`
 
 See [docs/GALLERY_PORTAL_ARCHITECTURE.md](docs/GALLERY_PORTAL_ARCHITECTURE.md) for the portal design and [docs/GALLERY_PORTAL_STATUS.md](docs/GALLERY_PORTAL_STATUS.md) for the current implementation status.
+For Google Cloud VM deployment, see [docs/GCP_PORTAL_DEPLOY.md](docs/GCP_PORTAL_DEPLOY.md).
 
-### 5. Run the Portal Locally
+### 6. Run the Portal Locally
 
 The guest-facing portal is now a separate Flask app under `portal/`.
 
@@ -192,6 +202,13 @@ The portal supports:
 - admin approval and rejection
 - SMTP notification hooks
 - Google Drive sharing hooks
+
+To provision a VPS more repeatably, use:
+
+```bash
+bash scripts/setup_portal_vps.sh
+bash scripts/verify_portal_vps.sh
+```
 
 ## Project Structure
 
