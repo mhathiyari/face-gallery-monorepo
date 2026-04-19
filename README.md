@@ -80,6 +80,7 @@ face-gallery version                           # print installed version
 face-gallery init                              # create ~/.face-gallery/ with default config
 face-gallery serve [--host 0.0.0.0] [--port 5050] [--debug]   # start the web UI
 face-gallery sort /path/to/photos /path/to/output [--eps 0.5] [--min-samples 2]
+face-gallery publish /path/to/sorted /path/to/bundle --event-name "Family Reunion"
 ```
 
 ## Usage
@@ -103,6 +104,41 @@ python backend/examples/sort_images_by_person.py \
 - Set input and output folder paths
 - Click "Start Sorting"
 
+### Working From an External SSD
+
+Face Gallery can process photos directly from an external SSD. In the current implementation, this works best if:
+
+- The source photos live on the SSD
+- The sorted output also lives on the SSD
+- The SSD stays mounted at a stable path while you browse the collection later
+- The SSD uses a filesystem that supports symlinks well
+
+This matters because the current sorter creates person folders using symlinks back to the original images instead of copying every file. If the drive is unplugged or the mount path changes, those links will break until the same drive is mounted again.
+
+### Working From Google Drive Without Filling Internal Disk
+
+The most practical setup today is:
+
+1. Keep the original event photos in Google Drive
+2. Use Google Drive for Desktop to mirror that event folder onto an external SSD
+3. Run Face Gallery against the mirrored folder on the SSD
+4. Write the sorted output to the SSD as well
+
+That gives you a local filesystem path for processing, keeps heavy storage off your laptop's internal disk, and works with the current local-first architecture without any special changes.
+
+Recommended example:
+
+```bash
+face-gallery sort "/Volumes/EventSSD/Google Drive/My Drive/Event Photos" \
+                  "/Volumes/EventSSD/FaceGallery/Event Photos Sorted"
+```
+
+Notes:
+
+- Prefer a symlink-friendly filesystem on the SSD. `exFAT` is not a good fit for the current symlink-based output.
+- If you need offline browsing later, keep the SSD attached or copy/export the final results elsewhere.
+- Native cloud-only processing from Drive objects is not implemented yet; the mirrored-local-folder workflow is the supported workaround for now.
+
 ### 2. Browse Results
 
 - Open http://localhost:5050
@@ -115,6 +151,47 @@ python backend/examples/sort_images_by_person.py \
 
 - Upload a photo of a person
 - View all matching photos across the collection
+
+### 4. Publish a Guest Portal Bundle
+
+After you sort a collection, you can export a lightweight bundle for the separate guest-facing portal:
+
+```bash
+face-gallery publish ~/Photos/sorted ~/FaceGallery/bundles/family-reunion \
+  --event-name "Family Reunion 2026" \
+  --event-date 2026-04-12
+```
+
+That bundle contains:
+
+- `index.faiss`
+- `metadata.db`
+- `labels.json`
+- `portal_config.json`
+- `thumbnails/person_###.webp`
+
+See [docs/GALLERY_PORTAL_ARCHITECTURE.md](docs/GALLERY_PORTAL_ARCHITECTURE.md) for the portal design and [docs/GALLERY_PORTAL_STATUS.md](docs/GALLERY_PORTAL_STATUS.md) for the current implementation status.
+
+### 5. Run the Portal Locally
+
+The guest-facing portal is now a separate Flask app under `portal/`.
+
+```bash
+FACE_GALLERY_PORTAL_BUNDLE=/absolute/path/to/bundle \
+PYTHONPATH=$PWD:$PWD/backend/src \
+python -m portal.app
+```
+
+Then open `http://localhost:5060`.
+
+The portal supports:
+
+- guest selfie search against the published FAISS bundle
+- representative thumbnail browsing
+- claim submission
+- admin approval and rejection
+- SMTP notification hooks
+- Google Drive sharing hooks
 
 ## Project Structure
 
@@ -130,6 +207,13 @@ face-gallery-monorepo/
 │   ├── config_loader.py    # Configuration system
 │   ├── static/             # HTML / CSS / JS
 │   └── requirements.txt    # Frontend dependencies
+├── portal/                 # Standalone guest-facing portal
+│   ├── app.py              # Portal Flask app
+│   ├── search.py           # ONNX + FAISS guest search
+│   ├── models.py           # claims.db persistence
+│   ├── email_service.py    # SMTP integration
+│   ├── drive_sharing.py    # Google Drive sharing integration
+│   └── static/             # Portal shell assets
 ├── config/                 # Configuration
 │   ├── config.example.json # Example config (copy to config.json)
 │   └── README.md           # Config documentation
@@ -193,6 +277,7 @@ See [config/README.md](config/README.md) for all options.
 
 - **Backend**: InsightFace (ArcFace embeddings) + FAISS (vector similarity search)
 - **Frontend**: Flask web app with vanilla HTML/CSS/JS
+- **Portal**: Separate Flask app for guest search and claim handling
 - **Storage**: SQLite for metadata, FAISS indexes for embeddings
 - **Clustering**: DBSCAN for grouping faces by identity
 - **Representative Selection**: Automatic best-face selection using pose filtering and confidence scoring

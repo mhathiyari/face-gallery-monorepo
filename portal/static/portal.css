@@ -1,0 +1,118 @@
+:root {
+  --bg: #f2eee6;
+  --panel: rgba(255, 252, 247, 0.88);
+  --panel-border: rgba(77, 52, 36, 0.14);
+  --text: #2f241d;
+  --muted: #6f6055;
+  --accent: #bf5c38;
+  --accent-2: #204e5a;
+  --shadow: 0 20px 60px rgba(53, 34, 22, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Georgia, "Times New Roman", serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top left, rgba(191, 92, 56, 0.24), transparent 28%),
+    radial-gradient(circle at right 20%, rgba(32, 78, 90, 0.18), transparent 24%),
+    linear-gradient(160deg, #f7f1e7 0%, #efe5d7 52%, #e7ddcf 100%);
+}
+
+.portal-shell {
+  width: min(1040px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0 72px;
+}
+
+.hero {
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.76rem;
+  color: var(--accent-2);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 0.96;
+  max-width: 12ch;
+}
+
+.lede {
+  max-width: 48rem;
+  margin: 16px 0 0;
+  color: var(--muted);
+  font-size: 1.05rem;
+  line-height: 1.6;
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.portal-card {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(8px);
+}
+
+.portal-card h2 {
+  margin: 0 0 12px;
+  font-size: 1.2rem;
+}
+
+.portal-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.status-card dl {
+  margin: 0;
+}
+
+.status-card div + div {
+  margin-top: 12px;
+}
+
+.status-card dt {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent-2);
+  margin-bottom: 4px;
+}
+
+.status-card dd {
+  margin: 0;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .portal-shell {
+    width: min(100% - 20px, 1040px);
+    padding-top: 28px;
+  }
+
+  .portal-card {
+    border-radius: 20px;
+    padding: 20px;
+  }
+}

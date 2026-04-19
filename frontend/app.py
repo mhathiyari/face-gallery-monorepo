@@ -306,7 +306,16 @@ def _save_person_rep(person_folder: Path, filename: str) -> None:
 
 
 def _image_files(folder: Path) -> List[Path]:
-    return sorted([p for p in folder.iterdir() if p.suffix.lower() in IMAGE_EXTS])
+    results = []
+    for p in folder.iterdir():
+        if p.suffix.lower() not in IMAGE_EXTS:
+            continue
+        # Skip broken symlinks (target no longer exists)
+        if p.is_symlink() and not p.resolve().is_file():
+            continue
+        if p.is_file():
+            results.append(p)
+    return sorted(results)
 
 
 def _shares_path(collection_path: Path) -> Path:
@@ -442,10 +451,23 @@ def _drive_create_folder(service, name: str, parent_id: Optional[str]) -> str:
 
 
 def _drive_upload_file(service, file_path: Path, parent_id: str) -> str:
-    media = MediaFileUpload(str(file_path), resumable=True)
+    # Resolve symlinks for reading, but keep original name for the upload
+    real_path = file_path.resolve() if file_path.is_symlink() else file_path
+    media = MediaFileUpload(str(real_path), resumable=True)
     metadata = {"name": file_path.name, "parents": [parent_id]}
     uploaded = service.files().create(body=metadata, media_body=media, fields="id").execute()
     return uploaded["id"]
+
+
+def _drive_create_shortcut(service, name: str, target_id: str, parent_id: str) -> str:
+    metadata = {
+        "name": name,
+        "mimeType": "application/vnd.google-apps.shortcut",
+        "shortcutDetails": {"targetId": target_id},
+        "parents": [parent_id],
+    }
+    shortcut = service.files().create(body=metadata, fields="id").execute()
+    return shortcut["id"]
 
 
 def _drive_set_anyone_read(service, file_id: str) -> None:
@@ -823,10 +845,34 @@ def drive_upload() -> Any:
     person_folders = [p for p in collection_path.iterdir() if p.is_dir() and (p.name.startswith("person_") or p.name == "unmatched")]
     person_folders.sort(key=lambda p: p.name)
 
+    # Phase 1: collect all unique images across person folders.
+    # Resolve symlinks so the same underlying file is only uploaded once.
+    all_images: Dict[str, tuple] = {}  # resolved_path_str -> (file_path, folder_name)
+    folder_images: Dict[str, list] = {}  # folder_name -> [(file_path, resolved_path_str)]
+
+    for folder in person_folders:
+        folder_images[folder.name] = []
+        for image_path in _image_files(folder):
+            resolved = str(image_path.resolve())
+            folder_images[folder.name].append((image_path, resolved))
+            if resolved not in all_images:
+                all_images[resolved] = image_path
+
+    # Phase 2: upload each unique image once into the root folder.
+    all_folder_id = _drive_create_folder(service, "all_images", root_id)
+    uploaded_ids: Dict[str, str] = {}  # resolved_path_str -> drive file id
+
+    for resolved_str, file_path in all_images.items():
+        file_id = _drive_upload_file(service, file_path, all_folder_id)
+        uploaded_ids[resolved_str] = file_id
+
+    # Phase 3: create per-person folders with shortcuts to the uploaded files.
     for folder in person_folders:
         folder_id = _drive_create_folder(service, folder.name, root_id)
-        for image_path in _image_files(folder):
-            _drive_upload_file(service, image_path, folder_id)
+        for image_path, resolved_str in folder_images[folder.name]:
+            _drive_create_shortcut(
+                service, image_path.name, uploaded_ids[resolved_str], folder_id
+            )
 
         if mode == "people":
             _drive_set_anyone_read(service, folder_id)
@@ -840,6 +886,7 @@ def drive_upload() -> Any:
         {
             "collection_link": shares_payload["collection_link"],
             "people_count": len(shares_payload["people"]),
+            "unique_images_uploaded": len(uploaded_ids),
         }
     )
 

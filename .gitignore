@@ -74,6 +74,7 @@ server.log
 *.tmp
 tmp/
 temp/
+tmp_portal_*/
 
 # Collections metadata
 collections.json

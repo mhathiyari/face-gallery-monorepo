@@ -810,7 +810,7 @@ async function uploadDrive(mode) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mode }),
   });
-  statusEl.textContent = `Upload complete. ${response.people_count} people linked.`;
+  statusEl.textContent = `Upload complete. ${response.unique_images_uploaded} images uploaded, ${response.people_count} people linked.`;
   await loadShares();
 }
 

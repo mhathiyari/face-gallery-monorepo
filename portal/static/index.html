@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Face Gallery Portal</title>
+    <meta
+      name="description"
+      content="Upload a selfie, find your photos, and request access to your gallery."
+    />
+    <link rel="stylesheet" href="/portal.css" />
+  </head>
+  <body>
+    <main class="portal-shell">
+      <section class="hero">
+        <p class="eyebrow">Face Gallery Portal</p>
+        <h1 id="eventName">Loading event…</h1>
+        <p class="lede" id="eventMeta">
+          This portal lets guests find their photos and request access after the host approves.
+        </p>
+      </section>
+
+      <section class="card-grid">
+        <article class="portal-card">
+          <h2>1. Upload a selfie</h2>
+          <p>The portal will match your face against the published gallery bundle.</p>
+        </article>
+        <article class="portal-card">
+          <h2>2. Review matches</h2>
+          <p>We’ll show the best matching people cards using representative thumbnails only.</p>
+        </article>
+        <article class="portal-card">
+          <h2>3. Request your photos</h2>
+          <p>Claims stay pending until the owner reviews them and shares the Drive folder.</p>
+        </article>
+      </section>
+
+      <section class="portal-card status-card">
+        <h2>Portal Status</h2>
+        <dl id="portalStatus">
+          <div>
+            <dt>Bundle</dt>
+            <dd>Loading…</dd>
+          </div>
+          <div>
+            <dt>Collection</dt>
+            <dd>Loading…</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <script src="/portal.js"></script>
+  </body>
+</html>

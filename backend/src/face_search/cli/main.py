@@ -170,5 +170,34 @@ def sort(
         raise SystemExit(1)
 
 
+@cli.command()
+@click.argument("sorted_folder")
+@click.argument("bundle_output")
+@click.option("--event-name", prompt="Event name")
+@click.option("--event-date", default=None, help="ISO date string")
+@click.option("--thumbnail-size", default=200, type=int)
+def publish(
+    sorted_folder: str,
+    bundle_output: str,
+    event_name: str,
+    event_date: str | None,
+    thumbnail_size: int,
+) -> None:
+    """Package a sorted collection for portal deployment."""
+    from face_search.publish import publish_collection
+
+    result = publish_collection(
+        sorted_folder,
+        bundle_output,
+        event_name=event_name,
+        event_date=event_date,
+        thumbnail_size=thumbnail_size,
+    )
+
+    click.echo(f"Published portal bundle to {result.bundle_dir}")
+    click.echo(f"Tracked {result.source_image_count} unique source images")
+    click.echo(f"Generated {result.thumbnails_written} representative thumbnails")
+
+
 if __name__ == "__main__":
     cli()
