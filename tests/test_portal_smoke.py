@@ -72,6 +72,14 @@ def test_portal_app_serves_shell_and_bundle_summary(tmp_path: Path) -> None:
         index_response = client.get("/")
         assert index_response.status_code == 200
         assert b"Face Gallery Portal" in index_response.data
+        assert b"Review claim requests" not in index_response.data
+        assert b"Selected selfie preview" in index_response.data
+        assert b"Your request is in review" in index_response.data
+
+        admin_response = client.get("/admin")
+        assert admin_response.status_code == 200
+        assert b"Review claim requests" in admin_response.data
+        assert b"Admin token" in admin_response.data
 
         health_response = client.get("/api/health")
         assert health_response.status_code == 200

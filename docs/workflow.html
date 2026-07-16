@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Face Gallery — How It Works</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181c24;
+      --surface2: #1e2330;
+      --border: #2a2f3e;
+      --accent: #4f8ef7;
+      --accent2: #7c5cbf;
+      --green: #34c97d;
+      --amber: #f0a843;
+      --red: #e05a5a;
+      --text: #e2e6f0;
+      --muted: #8892a4;
+      --code-bg: #141720;
+      --radius: 10px;
+      --radius-lg: 16px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(15,17,23,0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex; align-items: center; gap: 2rem;
+      height: 52px;
+    }
+    nav .logo { font-weight: 700; font-size: 1rem; color: var(--accent); letter-spacing: -0.02em; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.85rem; transition: color 0.15s; }
+    nav a:hover { color: var(--text); }
+
+    /* ── LAYOUT ── */
+    .page { max-width: 960px; margin: 0 auto; padding: 0 2rem 6rem; }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 5rem 0 3.5rem;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(79,142,247,0.12);
+      color: var(--accent);
+      border: 1px solid rgba(79,142,247,0.25);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3em 1em;
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1.2rem;
+      background: linear-gradient(135deg, #e2e6f0 0%, #8892a4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-label {
+      display: flex; align-items: center; gap: 0.6rem;
+      margin-bottom: 0.5rem;
+    }
+    .step-pill {
+      background: rgba(79,142,247,0.15);
+      color: var(--accent);
+      border: 1px solid rgba(79,142,247,0.3);
+      border-radius: 100px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.2em 0.8em;
+    }
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.75rem;
+    }
+    h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+    p { color: var(--muted); margin-bottom: 0.75rem; }
+    p:last-child { margin-bottom: 0; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem 2rem;
+      margin-bottom: 1.5rem;
+    }
+    .card-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    @media (max-width: 640px) { .card-row { grid-template-columns: 1fr; } }
+    .card-row .card { margin-bottom: 0; }
+
+    /* ── STEP SECTIONS ── */
+    .step-section { margin-bottom: 4rem; }
+    .step-header {
+      display: flex; align-items: flex-start; gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 2.4rem; height: 2.4rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 0.95rem;
+      color: #fff;
+      margin-top: 0.15rem;
+    }
+
+    /* ── CODE ── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.4rem;
+      overflow-x: auto;
+      font-family: "SF Mono", "Fira Code", Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      margin: 1rem 0;
+      color: #c9d3e8;
+    }
+    code {
+      font-family: "SF Mono", "Fira Code", Menlo, monospace;
+      font-size: 0.82rem;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      padding: 0.1em 0.4em;
+      color: #a8c4ff;
+    }
+    .kw { color: #c792ea; }
+    .cm { color: #546e7a; }
+    .st { color: #c3e88d; }
+    .hl { color: var(--accent); }
+    .green-t { color: var(--green); }
+    .amber-t { color: var(--amber); }
+
+    /* ── FLOW DIAGRAMS ── */
+    .flow-diagram {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin: 1.5rem 0;
+      overflow-x: auto;
+    }
+    svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+
+    /* ── PIPELINE STEPS ── */
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 1.5rem 0;
+    }
+    .pipeline-step {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 1rem 0;
+      border-left: 2px solid var(--border);
+      padding-left: 1.25rem;
+      position: relative;
+    }
+    .pipeline-step::before {
+      content: '';
+      position: absolute;
+      left: -5px; top: 1.2rem;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .pipeline-step:last-child { border-left-color: transparent; }
+    .pipeline-step .p-icon {
+      flex-shrink: 0;
+      font-size: 1.2rem;
+      line-height: 1;
+      margin-top: 0.1rem;
+    }
+    .pipeline-step .p-content h4 { font-size: 0.9rem; font-weight: 600; color: var(--text); margin-bottom: 0.2rem; }
+    .pipeline-step .p-content p { font-size: 0.83rem; margin: 0; }
+
+    /* ── OUTPUT BOXES ── */
+    .output-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      margin: 1rem 0;
+    }
+    .output-box .label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6rem;
+    }
+    .file-tree {
+      font-family: "SF Mono", "Fira Code", Menlo, monospace;
+      font-size: 0.82rem;
+      line-height: 1.8;
+      color: #c9d3e8;
+    }
+    .file-tree .dir { color: var(--accent); font-weight: 600; }
+    .file-tree .note { color: var(--muted); font-size: 0.75rem; }
+
+    /* ── UI MOCKUPS ── */
+    .ui-mockup {
+      background: #12151e;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin: 1.25rem 0;
+    }
+    .mockup-bar {
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      padding: 0.6rem 1rem;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #e05a5a; }
+    .dot-y { background: #f0a843; }
+    .dot-g { background: #34c97d; }
+    .mockup-url {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.2rem 0.75rem;
+      font-family: "SF Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .mockup-body { padding: 1.5rem; }
+
+    /* ── PERSON CARD GRID ── */
+    .person-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 0.75rem;
+    }
+    .person-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.9rem 0.75rem;
+      text-align: center;
+    }
+    .person-avatar {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      margin: 0 auto 0.5rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+    }
+    .person-card .name { font-size: 0.75rem; font-weight: 600; color: var(--text); }
+    .person-card .count { font-size: 0.68rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* ── BADGE ROW ── */
+    .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.3em 0.8em;
+      border-radius: 100px;
+    }
+    .badge-green { background: rgba(52,201,125,0.12); color: var(--green); border: 1px solid rgba(52,201,125,0.25); }
+    .badge-blue  { background: rgba(79,142,247,0.12); color: var(--accent); border: 1px solid rgba(79,142,247,0.25); }
+    .badge-amber { background: rgba(240,168,67,0.12); color: var(--amber); border: 1px solid rgba(240,168,67,0.25); }
+    .badge-purple { background: rgba(124,92,191,0.12); color: var(--accent2); border: 1px solid rgba(124,92,191,0.25); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 3rem 0;
+    }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; }
+    th {
+      text-align: left;
+      padding: 0.6rem 0.9rem;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    td {
+      padding: 0.65rem 0.9rem;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      vertical-align: top;
+    }
+    td strong { color: var(--text); }
+    tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+
+    /* ── CALLOUT ── */
+    .callout {
+      display: flex; gap: 0.75rem; align-items: flex-start;
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin: 1rem 0;
+    }
+    .callout-info   { background: rgba(79,142,247,0.08); border: 1px solid rgba(79,142,247,0.2); }
+    .callout-tip    { background: rgba(52,201,125,0.08); border: 1px solid rgba(52,201,125,0.2); }
+    .callout-warn   { background: rgba(240,168,67,0.08); border: 1px solid rgba(240,168,67,0.2); }
+    .callout-icon   { font-size: 1.05rem; flex-shrink: 0; margin-top: 0.05rem; }
+    .callout p      { margin: 0; font-size: 0.85rem; }
+    .callout strong { color: var(--text); }
+
+    /* ── TWO WORLDS ── */
+    .two-worlds {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    @media (max-width: 640px) { .two-worlds { grid-template-columns: 1fr; } }
+    .world-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+    .world-box h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .world-box ul { list-style: none; padding: 0; }
+    .world-box li { font-size: 0.83rem; color: var(--muted); padding: 0.3rem 0; display: flex; gap: 0.5rem; align-items: flex-start; }
+    .world-box li::before { content: '→'; color: var(--accent); flex-shrink: 0; }
+
+    /* ── CLAIM FLOW TABLE ── */
+    .claim-flow { display: flex; flex-direction: column; gap: 0; }
+    .claim-row {
+      display: flex; align-items: flex-start; gap: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius);
+    }
+    .claim-row:nth-child(odd) { background: rgba(255,255,255,0.025); }
+    .claim-actor {
+      flex-shrink: 0; width: 70px;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em;
+      text-transform: uppercase; padding: 0.2em 0.6em;
+      border-radius: 100px; text-align: center;
+    }
+    .actor-guest   { background: rgba(52,201,125,0.12); color: var(--green); }
+    .actor-portal  { background: rgba(79,142,247,0.12); color: var(--accent); }
+    .actor-owner   { background: rgba(124,92,191,0.12); color: var(--accent2); }
+    .actor-system  { background: rgba(240,168,67,0.12); color: var(--amber); }
+    .claim-desc { font-size: 0.85rem; color: var(--muted); }
+    .claim-desc strong { color: var(--text); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 2rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">Face Gallery</span>
+  <a href="#quick-start">Quick Start</a>
+  <a href="#overview">Overview</a>
+  <a href="#step-sort">Sort</a>
+  <a href="#step-browse">Browse</a>
+  <a href="#step-drive">Drive</a>
+  <a href="#step-publish">Publish</a>
+  <a href="#step-portal">Portal</a>
+  <a href="#step-claims">Claims</a>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-badge">How It Works</div>
+    <h1>Face Gallery — Workflow Guide</h1>
+    <p>A complete walkthrough of the local-first face sorting pipeline and the guest-facing portal experience, from raw photos to shared albums.</p>
+  </header>
+
+  <!-- ════════════════════════════════════════════
+       SECTION Q — QUICK START
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="quick-start">
+
+    <div class="section-label">
+      <span class="step-pill">Quick Start</span>
+    </div>
+    <h2>Got a folder of photos? Get sorted folders in 3 commands.</h2>
+    <p>This is the fastest path from "pile of photos" to "one folder per person." Everything below runs on your own machine — nothing uploads anywhere unless you turn on Google Drive sharing later.</p>
+
+    <div class="card">
+      <h3>1 · Install</h3>
+      <pre><span class="cm"># CPU-only is fine to start — use .[gpu] if you have an NVIDIA card</span>
+<span class="green-t">pip</span> install -e .[cpu]
+<span class="green-t">face-gallery</span> init      <span class="cm"># creates ~/.face-gallery/ with default config</span></pre>
+    </div>
+
+    <div class="card">
+      <h3>2 · Point it at your photos</h3>
+      <pre><span class="green-t">face-gallery</span> sort \
+  ~/Photos/party \
+  ~/Photos/sorted</pre>
+      <p style="font-size:0.82rem">First argument is the folder full of raw photos. Second argument is where the sorted, per-person folders get created.</p>
+    </div>
+
+    <div class="card">
+      <h3>3 · Browse the result</h3>
+      <pre><span class="green-t">face-gallery</span> serve     <span class="cm"># starts the web UI on http://localhost:5050</span></pre>
+      <p style="font-size:0.82rem">Open <code>http://localhost:5050</code>, click <strong style="color:var(--text)">Add Collection</strong>, and point it at <code>~/Photos/sorted</code>.</p>
+    </div>
+
+    <div class="output-box">
+      <div class="label">Before → After</div>
+      <div class="file-tree">
+<span class="dir">~/Photos/party/</span>          <span class="note">← everything jumbled together</span>
+├── IMG_1042.jpg
+├── IMG_1043.jpg
+├── IMG_1044.jpg
+└── ...
+
+        <span class="hl">↓ face-gallery sort ↓</span>
+
+<span class="dir">~/Photos/sorted/</span>
+├── <span class="dir">person_000/</span>          <span class="note">← every photo of person 0 (symlinks, no copies)</span>
+├── <span class="dir">person_001/</span>          <span class="note">← every photo of person 1</span>
+└── <span class="dir">person_002/</span>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:rgba(52,201,125,0.3); background:rgba(52,201,125,0.04);">
+      <h3 style="color:var(--green)">Don't want to learn any of this? Just get the folders.</h3>
+      <p>If you have a messy album and only want per-person shortcut folders — no web UI, no tuning, no account setup — you only need <strong style="color:var(--text)">one command</strong>. The defaults are tuned to work well out of the box.</p>
+      <pre><span class="green-t">face-gallery</span> sort ~/Photos/messy-album ~/Photos/sorted</pre>
+      <p>When it finishes, open <code>~/Photos/sorted</code> directly in Finder (macOS) or Explorer (Windows) — no need to run <code>face-gallery serve</code> or open a browser at all. Each <code>person_###</code> folder already contains shortcuts to that person's photos, ready to drag, copy, or share.</p>
+      <div class="badge-row">
+        <span class="badge badge-green">✓ No config file needed</span>
+        <span class="badge badge-green">✓ No account or sign-up</span>
+        <span class="badge badge-green">✓ Nothing leaves your machine</span>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <div class="callout-icon">💡</div>
+      <p><strong>Tip:</strong> if too many people get merged into one folder, lower <code>--eps</code> (e.g. <code>--eps 0.45</code>). If the same person keeps splitting across folders, raise it (e.g. <code>--eps 0.7</code>). See the full <a href="#step-sort" style="color:var(--accent)">Sort step below</a> for the tuning table.</p>
+    </div>
+
+    <div class="callout callout-info">
+      <div class="callout-icon">ℹ️</div>
+      <p>That's the whole local workflow. Sharing an album with family over Google Drive, or publishing a guest search portal, are optional next steps covered further down this page.</p>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       SECTION 0 — OVERVIEW
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="overview">
+
+    <div class="section-label">
+      <span class="step-pill">Overview</span>
+    </div>
+    <h2>Two environments, one workflow</h2>
+    <p>Face Gallery is split into two distinct operating environments. The <strong style="color:var(--text)">local machine</strong> does all the heavy lifting — face detection, clustering, and photo organization. A separate, lightweight <strong style="color:var(--text)">hosted portal</strong> handles the guest experience without ever needing your original photos.</p>
+
+    <!-- Architecture SVG -->
+    <div class="flow-diagram">
+      <svg viewBox="0 0 860 260" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <!-- Local box -->
+        <rect x="10" y="20" width="270" height="220" rx="12" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.5"/>
+        <text x="145" y="46" fill="#4f8ef7" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">LOCAL MACHINE</text>
+        <text x="30" y="72" fill="#8892a4" font-size="10">📁 Source photos</text>
+        <text x="30" y="94" fill="#8892a4" font-size="10">🔍 Face detection (ArcFace)</text>
+        <text x="30" y="116" fill="#8892a4" font-size="10">🧠 Clustering (DBSCAN)</text>
+        <text x="30" y="138" fill="#8892a4" font-size="10">📂 person_###/ folders</text>
+        <text x="30" y="160" fill="#8892a4" font-size="10">🏷  Labels &amp; representatives</text>
+        <text x="30" y="182" fill="#8892a4" font-size="10">☁️  Optional Drive upload</text>
+        <text x="30" y="204" fill="#8892a4" font-size="10">🔑 OAuth credentials (local)</text>
+
+        <!-- Arrow: publish bundle -->
+        <path d="M282 130 L380 130" stroke="#4f8ef7" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+        <text x="330" y="122" fill="#4f8ef7" font-size="9" text-anchor="middle">publish</text>
+        <text x="330" y="144" fill="#4f8ef7" font-size="9" text-anchor="middle">bundle</text>
+
+        <!-- Portal box -->
+        <rect x="382" y="20" width="255" height="220" rx="12" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.5"/>
+        <text x="510" y="46" fill="#4f8ef7" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">HOSTED PORTAL</text>
+        <text x="402" y="72" fill="#8892a4" font-size="10">📦 index.faiss</text>
+        <text x="402" y="94" fill="#8892a4" font-size="10">🗄  metadata.db</text>
+        <text x="402" y="116" fill="#8892a4" font-size="10">🖼  thumbnails/</text>
+        <text x="402" y="138" fill="#8892a4" font-size="10">📋 claims.db</text>
+        <text x="402" y="160" fill="#8892a4" font-size="10">✉️  SMTP notifications</text>
+        <text x="402" y="182" fill="#8892a4" font-size="10">🔒 Admin approval</text>
+        <text x="402" y="204" fill="#8892a4" font-size="10">🔗 Drive folder sharing</text>
+
+        <!-- Arrow: share -->
+        <path d="M639 130 L700 130" stroke="#34c97d" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-g)"/>
+        <text x="669" y="122" fill="#34c97d" font-size="9" text-anchor="middle">share</text>
+
+        <!-- Drive box -->
+        <rect x="702" y="20" width="148" height="220" rx="12" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.5"/>
+        <text x="776" y="46" fill="#34c97d" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">GOOGLE DRIVE</text>
+        <text x="718" y="72" fill="#8892a4" font-size="10">all_images/</text>
+        <text x="718" y="92" fill="#8892a4" font-size="10">person_000/</text>
+        <text x="732" y="110" fill="#8892a4" font-size="10">→ img_A</text>
+        <text x="732" y="128" fill="#8892a4" font-size="10">→ img_B</text>
+        <text x="718" y="148" fill="#8892a4" font-size="10">person_001/</text>
+        <text x="732" y="166" fill="#8892a4" font-size="10">→ img_C</text>
+        <text x="718" y="186" fill="#8892a4" font-size="10">...</text>
+
+        <!-- Arrow markers -->
+        <defs>
+          <marker id="arr" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#4f8ef7"/>
+          </marker>
+          <marker id="arr-g" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+            <polygon points="0,0 7,3.5 0,7" fill="#34c97d"/>
+          </marker>
+        </defs>
+      </svg>
+    </div>
+
+    <div class="two-worlds">
+      <div class="world-box">
+        <h4 style="color:var(--accent)">Local machine handles</h4>
+        <ul>
+          <li>Photo ingestion from disk or SSD</li>
+          <li>Face detection and ArcFace embedding</li>
+          <li>DBSCAN clustering by identity</li>
+          <li>Per-person folder generation</li>
+          <li>Representative face selection</li>
+          <li>Google Drive upload (optional)</li>
+          <li>OAuth credentials — never leave this machine</li>
+        </ul>
+      </div>
+      <div class="world-box">
+        <h4 style="color:var(--green)">Hosted portal handles</h4>
+        <ul>
+          <li>Guest selfie search against published bundle</li>
+          <li>Thumbnail browsing (no full-res photos)</li>
+          <li>Claim submission by guests</li>
+          <li>Admin review — approve or reject</li>
+          <li>Outbound email notifications (SMTP)</li>
+          <li>Google Drive folder sharing on approval</li>
+        </ul>
+      </div>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 1 — SORT
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-sort">
+
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="section-label"><span class="step-pill">Local</span></div>
+        <h2>Sort photos by person</h2>
+        <p>Point Face Gallery at a folder of photos. It scans every image, detects faces, embeds them with InsightFace/ArcFace, and clusters them using DBSCAN — no manual tagging required.</p>
+      </div>
+    </div>
+
+    <div class="card-row">
+      <div class="card">
+        <h3>Via CLI</h3>
+        <pre><span class="green-t">face-gallery</span> sort \
+  ~/Photos/party \
+  ~/Photos/sorted</pre>
+        <p style="font-size:0.82rem">Flags: <code>--eps 0.5</code> (cluster radius), <code>--min-samples 2</code></p>
+      </div>
+      <div class="card">
+        <h3>Via Web UI</h3>
+        <div class="pipeline" style="margin:0">
+          <div class="pipeline-step"><div class="p-icon">🔓</div><div class="p-content"><h4>Enable Owner Mode</h4><p>Toggle "Owner Mode" on in the sidebar</p></div></div>
+          <div class="pipeline-step"><div class="p-icon">📁</div><div class="p-content"><h4>Set paths</h4><p>Input folder + output folder</p></div></div>
+          <div class="pipeline-step"><div class="p-icon">▶️</div><div class="p-content"><h4>Click Start Sorting</h4><p>Progress shown in real-time</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pipeline visual -->
+    <div class="card">
+      <h3>What happens inside</h3>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="p-icon">🔎</div>
+          <div class="p-content">
+            <h4>Face Detection</h4>
+            <p>Every image is scanned. Bounding boxes and 5-point landmarks are detected per face. Small, blurry, or profile faces are scored lower.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">🧬</div>
+          <div class="p-content">
+            <h4>ArcFace Embedding</h4>
+            <p>Each detected face is converted into a 512-dimensional vector using the ArcFace model (buffalo_l). Similar faces produce similar vectors.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">🔗</div>
+          <div class="p-content">
+            <h4>DBSCAN Clustering</h4>
+            <p>Embeddings are grouped by cosine distance. <code>eps</code> controls how similar two faces must be to land in the same cluster. Outliers become their own cluster or are marked noise.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">🏆</div>
+          <div class="p-content">
+            <h4>Representative Selection</h4>
+            <p>For each cluster, the best face is chosen: frontal, high-confidence, highest resolution. Stored as <code>.representative.json</code>.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">📂</div>
+          <div class="p-content">
+            <h4>Folder Output</h4>
+            <p>Per-person folders are created using <em>symlinks</em> back to the originals — no copies, no wasted disk space.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tuning table -->
+    <div class="card">
+      <h3>Tuning clustering accuracy</h3>
+      <table>
+        <thead>
+          <tr><th>Setting</th><th>Lower value</th><th>Higher value</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>--eps</code> (default 0.6)</td>
+            <td>Stricter — fewer merged clusters, more splits. Good for large diverse sets.</td>
+            <td>Looser — fewer clusters, more faces merged. Good for small family sets.</td>
+          </tr>
+          <tr>
+            <td><code>--min-samples</code> (default 2)</td>
+            <td>Fewer photos needed to form a cluster — more people detected.</td>
+            <td>More photos needed — noisy single-photo faces become noise.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Expected output -->
+    <div class="output-box">
+      <div class="label">Expected Output — Sorted folder</div>
+      <div class="file-tree">
+<span class="dir">sorted/</span>
+├── <span class="dir">person_000/</span>          <span class="note">← symlinks to every photo of person 0</span>
+│   ├── IMG_1042.jpg  →  /Photos/party/IMG_1042.jpg
+│   └── IMG_1087.jpg  →  /Photos/party/IMG_1087.jpg
+├── <span class="dir">person_001/</span>
+│   ├── IMG_1034.jpg
+│   └── IMG_1055.jpg
+├── labels.json                <span class="note">← human-readable names (initially "person_000")</span>
+├── .representative.json       <span class="note">← best face per person</span>
+└── <span class="dir">collections/image_sorter/</span>
+    ├── index.faiss            <span class="note">← FAISS vector index</span>
+    └── metadata.db            <span class="note">← face-to-cluster mapping</span>
+      </div>
+    </div>
+
+    <div class="callout callout-tip">
+      <span class="callout-icon">💡</span>
+      <p><strong>Working from an external SSD?</strong> Both source photos and sorted output should live on the SSD. Because sorted folders use symlinks, keep the SSD mounted at a stable path. <code>exFAT</code> does not support symlinks — use APFS or ext4.</p>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 2 — BROWSE
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-browse">
+
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="section-label"><span class="step-pill">Local UI</span></div>
+        <h2>Browse and label results</h2>
+        <p>Open the local web UI at <code>http://localhost:5050</code>. Add the sorted folder as a collection and browse people cards.</p>
+      </div>
+    </div>
+
+    <!-- Browser mockup -->
+    <div class="ui-mockup">
+      <div class="mockup-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="mockup-url">http://localhost:5050</div>
+      </div>
+      <div class="mockup-body">
+        <p style="font-size:0.78rem;color:var(--muted);margin-bottom:1rem;">Family Reunion — 14 people detected</p>
+        <div class="person-grid">
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c5cbf)">😊</div>
+            <div class="name">Mom</div>
+            <div class="count">47 photos</div>
+          </div>
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#34c97d,#4f8ef7)">😄</div>
+            <div class="name">Dad</div>
+            <div class="count">38 photos</div>
+          </div>
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#f0a843,#e05a5a)">🙂</div>
+            <div class="name">Aunt Sara</div>
+            <div class="count">22 photos</div>
+          </div>
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#e05a5a,#7c5cbf)">😃</div>
+            <div class="name">person_003</div>
+            <div class="count">15 photos</div>
+          </div>
+          <div class="person-card">
+            <div class="person-avatar" style="background:linear-gradient(135deg,#7c5cbf,#34c97d)">😀</div>
+            <div class="name">person_004</div>
+            <div class="count">11 photos</div>
+          </div>
+          <div class="person-card" style="border-color:rgba(79,142,247,0.4)">
+            <div class="person-avatar" style="background:rgba(79,142,247,0.15);color:var(--accent);font-size:1.8rem">+</div>
+            <div class="name" style="color:var(--muted)">9 more…</div>
+            <div class="count">–</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-row">
+      <div class="card">
+        <h3>What you can do</h3>
+        <div class="pipeline" style="margin:0">
+          <div class="pipeline-step"><div class="p-icon">🏷</div><div class="p-content"><h4>Label people</h4><p>Click any card and type a name. Saved in <code>labels.json</code>.</p></div></div>
+          <div class="pipeline-step"><div class="p-icon">🖼</div><div class="p-content"><h4>Toggle view mode</h4><p>Switch between cropped face thumbnails and full photos.</p></div></div>
+          <div class="pipeline-step"><div class="p-icon">🔍</div><div class="p-content"><h4>Search by photo</h4><p>Upload a face to find all photos of that person across collections.</p></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Hardware speeds</h3>
+        <table style="font-size:0.8rem;margin:0">
+          <thead><tr><th>Hardware</th><th>Speed</th></tr></thead>
+          <tbody>
+            <tr><td><strong>RTX 3060+</strong></td><td>800–1200 faces/sec</td></tr>
+            <tr><td><strong>Apple M1/M2</strong></td><td>200–400 faces/sec</td></tr>
+            <tr><td><strong>CPU (8 cores)</strong></td><td>50–100 faces/sec</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.78rem;margin-top:0.75rem">Set <code>model.device</code> to <code>"auto"</code> and Face Gallery will pick the best available accelerator.</p>
+      </div>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 3 — GOOGLE DRIVE UPLOAD (optional)
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-drive">
+
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="section-label"><span class="step-pill">Optional</span></div>
+        <h2>Upload organized albums to Google Drive</h2>
+        <p>Share your sorted gallery with family without giving anyone raw access to your machine. Drive becomes the delivery backend — the portal only shares folder links, not the files themselves.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Upload sequence</h3>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="p-icon">🔑</div>
+          <div class="p-content">
+            <h4>First-run OAuth (one-time)</h4>
+            <p>A browser window opens for Google login. Credentials saved in <code>token.json</code> and <code>credentials.json</code> — they stay on your local machine only.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">📤</div>
+          <div class="p-content">
+            <h4>all_images/ populates first</h4>
+            <p>Every unique source photo is uploaded exactly once into a flat <code>all_images/</code> folder. This is normal — it may appear "stuck" here briefly on large collections.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">🔗</div>
+          <div class="p-content">
+            <h4>Per-person shortcuts created</h4>
+            <p>After upload, one Drive folder is created per person with Drive shortcuts pointing to the already-uploaded source images. No duplicate storage.</p>
+          </div>
+        </div>
+        <div class="pipeline-step">
+          <div class="p-icon">💾</div>
+          <div class="p-content">
+            <h4>shares.json saved</h4>
+            <p>Folder IDs and share links are written to <code>shares.json</code> in the sorted folder. This file is used by the publish step to wire up Drive sharing in the portal.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="output-box">
+      <div class="label">Expected Drive Structure</div>
+      <div class="file-tree">
+<span class="dir">My Drive / FaceGallery / Family Reunion 2026/</span>
+├── <span class="dir">all_images/</span>       <span class="note">← deduplicated source photos (uploaded once)</span>
+│   ├── IMG_1042.jpg
+│   ├── IMG_1087.jpg
+│   └── ...
+├── <span class="dir">Mom/</span>              <span class="note">← Drive shortcuts, no extra storage used</span>
+│   ├── IMG_1042.jpg  → shortcut
+│   └── IMG_1087.jpg  → shortcut
+├── <span class="dir">Dad/</span>
+│   └── ...
+└── <span class="dir">Aunt Sara/</span>
+    └── ...
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <span class="callout-icon">⚠️</span>
+      <p><strong>Multi-account Google Cloud confusion:</strong> Make sure the Google project used for <code>credentials.json</code> is the same account where you want the Drive folders created. Mixing personal and Workspace accounts is the most common setup issue. See <code>docs/AUTH_MODEL.md</code> for the full breakdown.</p>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 4 — PUBLISH BUNDLE
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-publish">
+
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="section-label"><span class="step-pill">CLI</span></div>
+        <h2>Publish a portal bundle</h2>
+        <p>The publish command converts your local sorted collection into a lightweight bundle that can be deployed to any server — without uploading your original photos.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Run the publish command</h3>
+      <pre><span class="green-t">face-gallery</span> publish \
+  ~/Photos/sorted \
+  ~/FaceGallery/bundles/family-reunion \
+  --event-name <span class="st">"Family Reunion 2026"</span> \
+  --event-date <span class="st">2026-04-12</span>
+
+<span class="cm"># Optional: encrypt Drive credentials into a vault file</span>
+<span class="green-t">face-gallery</span> publish ~/Photos/sorted ~/bundles/family-reunion \
+  --event-name <span class="st">"Family Reunion 2026"</span> \
+  <span class="hl">--vault</span>    <span class="cm"># prompts for a vault password</span></pre>
+    </div>
+
+    <!-- What gets built -->
+    <div class="card-row">
+      <div class="card">
+        <h3>What goes into the bundle</h3>
+        <div class="output-box" style="margin:0.5rem 0 0">
+          <div class="label">Bundle Output</div>
+          <div class="file-tree">
+<span class="dir">bundle/</span>
+├── index.faiss       <span class="note">← FAISS search index</span>
+├── metadata.db       <span class="note">← face metadata</span>
+├── labels.json       <span class="note">← person names</span>
+├── portal_config.json
+├── vault.enc         <span class="note">← encrypted Drive secrets (--vault only)</span>
+└── <span class="dir">thumbnails/</span>
+    ├── person_000.webp
+    ├── person_001.webp
+    └── ...
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What stays off the server</h3>
+        <div class="badge-row" style="flex-direction:column;gap:0.5rem">
+          <div style="font-size:0.83rem;color:var(--muted);display:flex;gap:0.5rem;align-items:center"><span style="color:var(--red)">✕</span> Original full-resolution photos</div>
+          <div style="font-size:0.83rem;color:var(--muted);display:flex;gap:0.5rem;align-items:center"><span style="color:var(--red)">✕</span> Raw face embedding vectors (ArcFace model only)</div>
+          <div style="font-size:0.83rem;color:var(--muted);display:flex;gap:0.5rem;align-items:center"><span style="color:var(--red)">✕</span> Drive tokens (if --vault used, encrypted)</div>
+          <div style="font-size:0.83rem;color:var(--muted);display:flex;gap:0.5rem;align-items:center"><span style="color:var(--red)">✕</span> Local folder paths or machine info</div>
+        </div>
+        <p style="font-size:0.8rem;margin-top:1rem">Thumbnails are representative crops at reduced size — not the full event photos.</p>
+      </div>
+    </div>
+
+    <!-- Vault diagram -->
+    <div class="card">
+      <h3>Vault encryption (--vault flag)</h3>
+      <div class="flow-diagram" style="padding:1.25rem 1.5rem">
+        <svg viewBox="0 0 780 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- Box 1: local secrets -->
+          <rect x="0" y="20" width="170" height="100" rx="8" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+          <text x="85" y="42" fill="#8892a4" font-size="9" text-anchor="middle" font-weight="700">LOCAL SECRETS</text>
+          <text x="85" y="62" fill="#8892a4" font-size="9" text-anchor="middle">shares.json</text>
+          <text x="85" y="78" fill="#8892a4" font-size="9" text-anchor="middle">token.json</text>
+          <text x="85" y="94" fill="#8892a4" font-size="9" text-anchor="middle">credentials.json</text>
+          <!-- Box 2: password -->
+          <rect x="0" y="130" width="170" height="0" rx="8" fill="#1e2330" stroke="#2a2f3e"/>
+          <!-- Arrow 1 -->
+          <path d="M172 70 L220 70" stroke="#7c5cbf" stroke-width="1.5" marker-end="url(#arr2)"/>
+          <defs>
+            <marker id="arr2" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0,0 7,3.5 0,7" fill="#7c5cbf"/>
+            </marker>
+            <marker id="arr3" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+              <polygon points="0,0 7,3.5 0,7" fill="#4f8ef7"/>
+            </marker>
+          </defs>
+          <!-- encrypt box -->
+          <rect x="222" y="35" width="170" height="70" rx="8" fill="rgba(124,92,191,0.12)" stroke="rgba(124,92,191,0.35)" stroke-width="1.2"/>
+          <text x="307" y="58" fill="#7c5cbf" font-size="9" text-anchor="middle" font-weight="700">scrypt + Fernet</text>
+          <text x="307" y="74" fill="#8892a4" font-size="9" text-anchor="middle">AES-128-CBC</text>
+          <text x="307" y="90" fill="#8892a4" font-size="9" text-anchor="middle">HMAC-SHA256</text>
+          <!-- vault password arrow (bottom) -->
+          <path d="M307 136 L307 108" stroke="#7c5cbf" stroke-width="1.5" stroke-dasharray="3 2" marker-end="url(#arr2)"/>
+          <text x="307" y="128" fill="#7c5cbf" font-size="9" text-anchor="middle">vault password</text>
+          <!-- arrow 2 -->
+          <path d="M394 70 L445 70" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr3)"/>
+          <!-- vault.enc box -->
+          <rect x="447" y="35" width="140" height="70" rx="8" fill="rgba(79,142,247,0.1)" stroke="rgba(79,142,247,0.3)" stroke-width="1.2"/>
+          <text x="517" y="62" fill="#4f8ef7" font-size="10" text-anchor="middle" font-weight="700">vault.enc</text>
+          <text x="517" y="80" fill="#8892a4" font-size="9" text-anchor="middle">salt + ciphertext</text>
+          <!-- arrow 3 -->
+          <path d="M589 70 L640 70" stroke="#4f8ef7" stroke-width="1.5" marker-end="url(#arr3)"/>
+          <!-- deployed bundle -->
+          <rect x="642" y="35" width="136" height="70" rx="8" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+          <text x="710" y="57" fill="#8892a4" font-size="9" text-anchor="middle" font-weight="700">DEPLOYED BUNDLE</text>
+          <text x="710" y="73" fill="#34c97d" font-size="9" text-anchor="middle">✓ vault.enc</text>
+          <text x="710" y="89" fill="#8892a4" font-size="9" text-anchor="middle">operator cannot read</text>
+        </svg>
+      </div>
+      <p style="font-size:0.82rem">The hosting operator can deploy the bundle but cannot open the vault without the owner's password. Drive credentials are only decrypted in memory when the owner unlocks the admin panel.</p>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 5 — PORTAL
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-portal">
+
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="section-label"><span class="step-pill">Deploy</span></div>
+        <h2>Run the guest-facing portal</h2>
+        <p>The portal is a standalone Flask app under <code>portal/</code>. Drop the bundle on any server and start it — no original photos required.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Start the portal</h3>
+      <pre><span class="cm"># Local test run</span>
+<span class="kw">FACE_GALLERY_PORTAL_BUNDLE</span>=/path/to/bundle \
+<span class="kw">PYTHONPATH</span>=$PWD:$PWD/backend/src \
+python -m portal.app
+
+<span class="cm"># On a VPS</span>
+bash scripts/setup_portal_vps.sh
+bash scripts/verify_portal_vps.sh</pre>
+      <div class="badge-row">
+        <span class="badge badge-blue">Port 5060</span>
+        <span class="badge badge-green">No full-res photos needed</span>
+        <span class="badge badge-purple">ONNX inference on-server</span>
+      </div>
+    </div>
+
+    <!-- Guest portal mockup -->
+    <div class="ui-mockup">
+      <div class="mockup-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="mockup-url">https://gallery.example.com</div>
+      </div>
+      <div class="mockup-body">
+        <p style="font-size:0.7rem;color:var(--accent);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.3rem">Face Gallery Portal</p>
+        <p style="font-size:1.2rem;font-weight:700;color:var(--text);margin-bottom:0.3rem">Family Reunion 2026</p>
+        <p style="font-size:0.8rem;color:var(--muted);margin-bottom:1.5rem">Upload a selfie, find your photos, and request access after the host approves.</p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.5rem">
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;text-align:center">
+            <div style="font-size:1.2rem;margin-bottom:0.4rem">📸</div>
+            <div style="font-size:0.75rem;font-weight:600;color:var(--text)">1. Upload a selfie</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;text-align:center">
+            <div style="font-size:1.2rem;margin-bottom:0.4rem">🔍</div>
+            <div style="font-size:0.75rem;font-weight:600;color:var(--text)">2. Review matches</div>
+          </div>
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;text-align:center">
+            <div style="font-size:1.2rem;margin-bottom:0.4rem">✉️</div>
+            <div style="font-size:0.75rem;font-weight:600;color:var(--text)">3. Request access</div>
+          </div>
+        </div>
+
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.25rem">
+          <p style="font-size:0.7rem;color:var(--accent);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem">Guest Search</p>
+          <p style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:0.25rem">Find your photos</p>
+          <div style="border:2px dashed var(--border);border-radius:8px;padding:1rem;text-align:center;margin:0.75rem 0">
+            <div style="font-size:1.6rem;margin-bottom:0.3rem">🤳</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Choose a selfie or portrait</div>
+          </div>
+          <div style="background:var(--accent);color:#fff;text-align:center;border-radius:7px;padding:0.55rem;font-size:0.85rem;font-weight:600">Search photos</div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       STEP 6 — GUEST SEARCH & CLAIMS
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section" id="step-claims">
+
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="section-label"><span class="step-pill">Guest + Owner</span></div>
+        <h2>Guest search and claim approval</h2>
+        <p>Guests upload a selfie. The portal detects their face, searches the published FAISS index, and returns matching people cards. Guests then claim their person — the owner reviews and approves.</p>
+      </div>
+    </div>
+
+    <!-- End-to-end flow -->
+    <div class="card">
+      <h3>Full claim lifecycle</h3>
+      <div class="claim-flow">
+        <div class="claim-row">
+          <span class="claim-actor actor-guest">Guest</span>
+          <div class="claim-desc"><strong>Uploads selfie</strong> to <code>POST /api/search</code></div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-portal">Portal</span>
+          <div class="claim-desc"><strong>Runs ONNX face detection</strong> (buffalo_l) + ArcFace embedding on the uploaded selfie</div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-portal">Portal</span>
+          <div class="claim-desc"><strong>FAISS search</strong> against published <code>index.faiss</code> — returns nearest face vectors</div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-portal">Portal</span>
+          <div class="claim-desc"><strong>Aggregates hits by cluster ID</strong>, maps to <code>person_###</code>, returns ranked cards with representative thumbnails</div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-guest">Guest</span>
+          <div class="claim-desc"><strong>Reviews match cards</strong>, picks the closest person, enters name + email, submits claim via <code>POST /api/claims</code></div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-system">Email</span>
+          <div class="claim-desc"><strong>Owner notification sent</strong> via SMTP — new claim pending review</div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-owner">Owner</span>
+          <div class="claim-desc"><strong>Visits admin panel</strong>, enters admin token, optionally unlocks vault, reviews pending claims</div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-owner">Owner</span>
+          <div class="claim-desc">
+            <strong>Approve</strong> → Drive folder shared with guest's email, approval email sent<br/>
+            <strong>Reject</strong> → Rejection email sent to guest
+          </div>
+        </div>
+        <div class="claim-row">
+          <span class="claim-actor actor-guest">Guest</span>
+          <div class="claim-desc"><strong>Receives email</strong> with link to their Google Drive folder containing their photos</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search flow diagram -->
+    <div class="flow-diagram">
+      <svg viewBox="0 0 780 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="fa" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0,0 6,3 0,6" fill="#4f8ef7"/>
+          </marker>
+          <marker id="fb" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0,0 6,3 0,6" fill="#34c97d"/>
+          </marker>
+          <marker id="fc" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+            <polygon points="0,0 6,3 0,6" fill="#7c5cbf"/>
+          </marker>
+        </defs>
+
+        <!-- Step boxes -->
+        <!-- Box 1 -->
+        <rect x="0" y="40" width="105" height="60" rx="7" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+        <text x="52" y="65" fill="#34c97d" font-size="9" text-anchor="middle" font-weight="700">GUEST SELFIE</text>
+        <text x="52" y="82" fill="#8892a4" font-size="9" text-anchor="middle">POST /api/search</text>
+
+        <!-- Arrow -->
+        <path d="M107 70 L138 70" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#fa)"/>
+
+        <!-- Box 2 -->
+        <rect x="140" y="40" width="115" height="60" rx="7" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+        <text x="197" y="63" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">ONNX FACE</text>
+        <text x="197" y="76" fill="#4f8ef7" font-size="9" text-anchor="middle">DETECTION</text>
+        <text x="197" y="90" fill="#8892a4" font-size="9" text-anchor="middle">buffalo_l</text>
+
+        <!-- Arrow -->
+        <path d="M257 70 L288 70" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#fa)"/>
+
+        <!-- Box 3 -->
+        <rect x="290" y="40" width="115" height="60" rx="7" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+        <text x="347" y="63" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">ARCFACE</text>
+        <text x="347" y="76" fill="#4f8ef7" font-size="9" text-anchor="middle">EMBEDDING</text>
+        <text x="347" y="90" fill="#8892a4" font-size="9" text-anchor="middle">512-dim vector</text>
+
+        <!-- Arrow -->
+        <path d="M407 70 L438 70" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#fa)"/>
+
+        <!-- Box 4 -->
+        <rect x="440" y="40" width="115" height="60" rx="7" fill="#1e2330" stroke="#2a2f3e" stroke-width="1.2"/>
+        <text x="497" y="63" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">FAISS SEARCH</text>
+        <text x="497" y="76" fill="#4f8ef7" font-size="9" text-anchor="middle">index.faiss</text>
+        <text x="497" y="90" fill="#8892a4" font-size="9" text-anchor="middle">nearest neighbors</text>
+
+        <!-- Arrow -->
+        <path d="M557 70 L588 70" stroke="#34c97d" stroke-width="1.3" marker-end="url(#fb)"/>
+
+        <!-- Box 5 -->
+        <rect x="590" y="40" width="190" height="60" rx="7" fill="rgba(52,201,125,0.08)" stroke="rgba(52,201,125,0.3)" stroke-width="1.2"/>
+        <text x="685" y="63" fill="#34c97d" font-size="9" text-anchor="middle" font-weight="700">RANKED MATCHES</text>
+        <text x="685" y="76" fill="#8892a4" font-size="9" text-anchor="middle">person_### cards</text>
+        <text x="685" y="90" fill="#8892a4" font-size="9" text-anchor="middle">+ representative thumbnails</text>
+
+        <!-- Labels below -->
+        <text x="52" y="130" fill="#8892a4" font-size="8.5" text-anchor="middle">①</text>
+        <text x="197" y="130" fill="#8892a4" font-size="8.5" text-anchor="middle">②</text>
+        <text x="347" y="130" fill="#8892a4" font-size="8.5" text-anchor="middle">③</text>
+        <text x="497" y="130" fill="#8892a4" font-size="8.5" text-anchor="middle">④</text>
+        <text x="685" y="130" fill="#8892a4" font-size="8.5" text-anchor="middle">⑤ returned to guest</text>
+      </svg>
+    </div>
+
+    <!-- Admin mockup -->
+    <div class="ui-mockup">
+      <div class="mockup-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <div class="mockup-url">https://gallery.example.com/admin</div>
+      </div>
+      <div class="mockup-body">
+        <p style="font-size:0.7rem;color:var(--amber);font-weight:700;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.5rem">Admin Panel</p>
+        <p style="font-size:1rem;font-weight:700;color:var(--text);margin-bottom:1rem">Pending Claims (3)</p>
+
+        <div style="display:flex;flex-direction:column;gap:0.6rem">
+          <!-- Claim 1 -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:0.85rem;font-weight:600;color:var(--text)">Sarah J. — person_002</div>
+              <div style="font-size:0.75rem;color:var(--muted)">sarah@example.com · submitted 2 hours ago</div>
+            </div>
+            <div style="display:flex;gap:0.5rem">
+              <div style="background:rgba(52,201,125,0.15);color:var(--green);border:1px solid rgba(52,201,125,0.3);border-radius:5px;padding:0.3rem 0.75rem;font-size:0.75rem;font-weight:600">Approve</div>
+              <div style="background:rgba(224,90,90,0.12);color:var(--red);border:1px solid rgba(224,90,90,0.25);border-radius:5px;padding:0.3rem 0.75rem;font-size:0.75rem;font-weight:600">Reject</div>
+            </div>
+          </div>
+          <!-- Claim 2 -->
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:0.85rem;font-weight:600;color:var(--text)">Marcus T. — person_005</div>
+              <div style="font-size:0.75rem;color:var(--muted)">marcus@example.com · submitted 5 hours ago</div>
+            </div>
+            <div style="display:flex;gap:0.5rem">
+              <div style="background:rgba(52,201,125,0.15);color:var(--green);border:1px solid rgba(52,201,125,0.3);border-radius:5px;padding:0.3rem 0.75rem;font-size:0.75rem;font-weight:600">Approve</div>
+              <div style="background:rgba(224,90,90,0.12);color:var(--red);border:1px solid rgba(224,90,90,0.25);border-radius:5px;padding:0.3rem 0.75rem;font-size:0.75rem;font-weight:600">Reject</div>
+            </div>
+          </div>
+          <!-- Vault unlock hint -->
+          <div style="background:rgba(124,92,191,0.08);border:1px solid rgba(124,92,191,0.25);border-radius:8px;padding:0.75rem;font-size:0.78rem;color:var(--muted)">
+            <span style="color:var(--accent2);font-weight:600">🔒 Vault locked</span> — Enter vault password to enable Drive sharing on approval
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Email outcomes -->
+    <div class="card-row">
+      <div class="card" style="border-color:rgba(52,201,125,0.25)">
+        <h3 style="color:var(--green)">On Approve</h3>
+        <div class="pipeline" style="margin:0">
+          <div class="pipeline-step" style="border-color:rgba(52,201,125,0.3)">
+            <div class="p-icon">🔗</div>
+            <div class="p-content"><h4>Drive folder shared</h4><p>Guest's email added to the person's Drive folder (if vault is unlocked)</p></div>
+          </div>
+          <div class="pipeline-step" style="border-color:rgba(52,201,125,0.3)">
+            <div class="p-icon">✉️</div>
+            <div class="p-content"><h4>Approval email sent</h4><p>Guest receives Drive link. Claim marked <code>approved</code>.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="border-color:rgba(224,90,90,0.2)">
+        <h3 style="color:var(--red)">On Reject</h3>
+        <div class="pipeline" style="margin:0">
+          <div class="pipeline-step" style="border-color:rgba(224,90,90,0.2)">
+            <div class="p-icon">✉️</div>
+            <div class="p-content"><h4>Rejection email sent</h4><p>Guest notified. No Drive access granted. Claim marked <code>rejected</code>.</p></div>
+          </div>
+          <div class="pipeline-step" style="border-color:rgba(224,90,90,0.2)">
+            <div class="p-icon">🔒</div>
+            <div class="p-content"><h4>No data shared</h4><p>Photos and Drive folders remain private.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- ════════════════════════════════════════════
+       COMPLETE WORKFLOW SUMMARY
+  ═══════════════════════════════════════════════ -->
+  <section class="step-section">
+
+    <div class="section-label"><span class="step-pill">Summary</span></div>
+    <h2>Complete end-to-end workflow</h2>
+
+    <div class="flow-diagram">
+      <svg viewBox="0 0 780 420" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="sa" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#4f8ef7"/></marker>
+          <marker id="sb" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#34c97d"/></marker>
+          <marker id="sc" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#7c5cbf"/></marker>
+          <marker id="sd" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto"><polygon points="0,0 7,3.5 0,7" fill="#f0a843"/></marker>
+        </defs>
+
+        <!-- Column headers -->
+        <text x="100" y="18" fill="#4f8ef7" font-size="10" text-anchor="middle" font-weight="700">LOCAL</text>
+        <text x="390" y="18" fill="#8892a4" font-size="10" text-anchor="middle" font-weight="700">BUNDLE</text>
+        <text x="600" y="18" fill="#34c97d" font-size="10" text-anchor="middle" font-weight="700">PORTAL</text>
+        <text x="730" y="18" fill="#f0a843" font-size="10" text-anchor="middle" font-weight="700">DRIVE</text>
+
+        <!-- Vertical guides -->
+        <line x1="100" y1="25" x2="100" y2="410" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="390" y1="25" x2="390" y2="410" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="600" y1="25" x2="600" y2="410" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="3 3"/>
+        <line x1="730" y1="25" x2="730" y2="410" stroke="#2a2f3e" stroke-width="1" stroke-dasharray="3 3"/>
+
+        <!-- Step 1: Sort -->
+        <rect x="10" y="30" width="180" height="44" rx="7" fill="#1e2330" stroke="#4f8ef7" stroke-width="1.2"/>
+        <text x="100" y="50" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">① Sort photos</text>
+        <text x="100" y="65" fill="#8892a4" font-size="8.5" text-anchor="middle">face-gallery sort ~/Photos ~/sorted</text>
+
+        <!-- Arrow down -->
+        <path d="M100 76 L100 104" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#sa)"/>
+
+        <!-- Step 2: Browse -->
+        <rect x="10" y="106" width="180" height="44" rx="7" fill="#1e2330" stroke="#4f8ef7" stroke-width="1.2"/>
+        <text x="100" y="126" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">② Browse &amp; label</text>
+        <text x="100" y="141" fill="#8892a4" font-size="8.5" text-anchor="middle">localhost:5050</text>
+
+        <!-- Arrow down -->
+        <path d="M100 152 L100 180" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#sa)"/>
+
+        <!-- Step 3: Drive upload -->
+        <rect x="10" y="182" width="180" height="44" rx="7" fill="#1e2330" stroke="#f0a843" stroke-width="1.2"/>
+        <text x="100" y="202" fill="#f0a843" font-size="9" text-anchor="middle" font-weight="700">③ Upload to Drive</text>
+        <text x="100" y="217" fill="#8892a4" font-size="8.5" text-anchor="middle">optional — creates shares.json</text>
+
+        <!-- Arrow from Drive upload to Drive box -->
+        <path d="M190 204 L700 204" stroke="#f0a843" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#sd)"/>
+        <rect x="700" y="182" width="70" height="44" rx="7" fill="rgba(240,168,67,0.1)" stroke="rgba(240,168,67,0.3)" stroke-width="1.2"/>
+        <text x="735" y="202" fill="#f0a843" font-size="9" text-anchor="middle" font-weight="700">My Drive</text>
+        <text x="735" y="217" fill="#8892a4" font-size="8.5" text-anchor="middle">per-person</text>
+
+        <!-- Arrow down -->
+        <path d="M100 228 L100 256" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#sa)"/>
+
+        <!-- Step 4: Publish -->
+        <rect x="10" y="258" width="180" height="44" rx="7" fill="#1e2330" stroke="#7c5cbf" stroke-width="1.2"/>
+        <text x="100" y="278" fill="#7c5cbf" font-size="9" text-anchor="middle" font-weight="700">④ Publish bundle</text>
+        <text x="100" y="293" fill="#8892a4" font-size="8.5" text-anchor="middle">face-gallery publish --vault</text>
+
+        <!-- Arrow to bundle -->
+        <path d="M192 280 L355 280" stroke="#7c5cbf" stroke-width="1.3" marker-end="url(#sc)"/>
+        <rect x="357" y="258" width="66" height="44" rx="7" fill="rgba(124,92,191,0.1)" stroke="rgba(124,92,191,0.3)" stroke-width="1.2"/>
+        <text x="390" y="278" fill="#7c5cbf" font-size="9" text-anchor="middle" font-weight="700">bundle/</text>
+        <text x="390" y="293" fill="#8892a4" font-size="8.5" text-anchor="middle">faiss + thumbs</text>
+
+        <!-- Arrow bundle to portal -->
+        <path d="M424 280 L550 280" stroke="#4f8ef7" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#sa)"/>
+        <text x="488" y="273" fill="#8892a4" font-size="8" text-anchor="middle">deploy</text>
+
+        <!-- Portal box -->
+        <rect x="552" y="258" width="96" height="44" rx="7" fill="rgba(79,142,247,0.1)" stroke="rgba(79,142,247,0.3)" stroke-width="1.2"/>
+        <text x="600" y="278" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">Portal VPS</text>
+        <text x="600" y="293" fill="#8892a4" font-size="8.5" text-anchor="middle">:5060</text>
+
+        <!-- Arrow down portal -->
+        <path d="M600 304 L600 332" stroke="#34c97d" stroke-width="1.3" marker-end="url(#sb)"/>
+
+        <!-- Step 5: Guest search -->
+        <rect x="552" y="334" width="96" height="44" rx="7" fill="rgba(52,201,125,0.1)" stroke="rgba(52,201,125,0.3)" stroke-width="1.2"/>
+        <text x="600" y="354" fill="#34c97d" font-size="9" text-anchor="middle" font-weight="700">⑤ Guest search</text>
+        <text x="600" y="369" fill="#8892a4" font-size="8.5" text-anchor="middle">selfie → matches</text>
+
+        <!-- Arrow claim -->
+        <path d="M600 380 L600 408" stroke="#34c97d" stroke-width="1.3" marker-end="url(#sb)"/>
+        <text x="600" y="410" fill="#34c97d" font-size="9" text-anchor="middle">⑥ claim → approve → Drive share</text>
+
+        <!-- Step: Owner local -->
+        <path d="M100 304 L100 380" stroke="#4f8ef7" stroke-width="1.3" marker-end="url(#sa)"/>
+        <rect x="10" y="334" width="180" height="44" rx="7" fill="#1e2330" stroke="#4f8ef7" stroke-width="1.2"/>
+        <text x="100" y="354" fill="#4f8ef7" font-size="9" text-anchor="middle" font-weight="700">⑤ Owner browses</text>
+        <text x="100" y="369" fill="#8892a4" font-size="8.5" text-anchor="middle">local UI still works</text>
+      </svg>
+    </div>
+
+    <!-- Quick reference table -->
+    <div class="card">
+      <h3>Quick reference — ports and URLs</h3>
+      <table>
+        <thead><tr><th>Environment</th><th>URL</th><th>Who uses it</th><th>What it needs</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Local app</strong></td>
+            <td><code>http://localhost:5050</code></td>
+            <td>Owner only</td>
+            <td>Photos on disk, Python env</td>
+          </tr>
+          <tr>
+            <td><strong>Guest portal</strong></td>
+            <td><code>https://gallery.example.com</code></td>
+            <td>Event guests</td>
+            <td>Published bundle (no raw photos)</td>
+          </tr>
+          <tr>
+            <td><strong>Admin panel</strong></td>
+            <td><code>https://gallery.example.com/admin</code></td>
+            <td>Owner</td>
+            <td>Admin token + vault password</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </section>
+
+  <hr class="divider"/>
+
+  <!-- PRIVACY note -->
+  <section class="step-section">
+    <div class="section-label"><span class="step-pill">Privacy</span></div>
+    <h2>Privacy by design</h2>
+    <div class="card-row">
+      <div class="card" style="border-color:rgba(52,201,125,0.25)">
+        <h3 style="color:var(--green)">What never leaves your machine</h3>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.5rem">
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--green)">✓</span> Original full-resolution photos</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--green)">✓</span> OAuth tokens (unless vault-encrypted)</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--green)">✓</span> Google Drive folder structure</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--green)">✓</span> Face embeddings used for sorting</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--green)">✓</span> Local file paths</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>What the portal server holds</h3>
+        <div style="display:flex;flex-direction:column;gap:0.4rem;margin-top:0.5rem">
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--accent)">→</span> FAISS index (published subset only)</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--accent)">→</span> Representative thumbnails (cropped, reduced size)</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--accent)">→</span> Claims database (names + emails of requesters)</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--accent)">→</span> vault.enc (encrypted Drive secrets, owner password required)</div>
+          <div style="display:flex;gap:0.5rem;font-size:0.83rem;color:var(--muted)"><span style="color:var(--amber)">~</span> SMTP credentials (operator-controlled mailer account)</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-tip">
+      <span class="callout-icon">🔒</span>
+      <p><strong>Zero network calls from the local app</strong> — unless you explicitly trigger a Google Drive upload. No analytics, no telemetry, no "anonymous usage data." Your photos stay on your disk.</p>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Face Gallery — local-first photo organization &nbsp;·&nbsp; MIT License &nbsp;·&nbsp; <a href="https://github.com/mhathiyari/face-gallery-monorepo" style="color:var(--muted);text-decoration:none">GitHub</a>
+</footer>
+
+</body>
+</html>

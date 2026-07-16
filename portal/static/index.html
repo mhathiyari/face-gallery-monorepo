@@ -35,6 +35,109 @@
         </article>
       </section>
 
+      <section class="portal-card action-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Guest Search</p>
+            <h2>Find your photos</h2>
+          </div>
+          <p class="section-copy">
+            Upload a clear face photo. The portal will return the closest matching people groups.
+          </p>
+        </div>
+
+        <form id="searchForm" class="stack-form">
+          <label class="file-picker" for="searchFile">
+            <input id="searchFile" name="file" type="file" accept="image/*" required />
+            <span id="searchFileLabel">Choose a selfie or portrait</span>
+          </label>
+          <div id="searchPreview" class="preview-card hidden">
+            <img id="searchPreviewImage" class="preview-image" alt="Selected selfie preview" />
+            <p class="preview-copy">Preview your upload before searching.</p>
+          </div>
+          <button id="searchButton" type="submit" class="primary-button">Search photos</button>
+        </form>
+
+        <p id="searchStatus" class="status-line" aria-live="polite"></p>
+      </section>
+
+      <section id="matchesSection" class="portal-card results-card hidden">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Matches</p>
+            <h2>Review likely people</h2>
+          </div>
+          <p class="section-copy">Pick the closest person card, then request access.</p>
+        </div>
+        <div id="matchesList" class="matches-grid"></div>
+      </section>
+
+      <section id="claimSection" class="portal-card action-card hidden">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Claim</p>
+            <h2>Request your photos</h2>
+          </div>
+          <p class="section-copy" id="claimIntro">
+            Claims stay pending until the owner approves them.
+          </p>
+        </div>
+
+        <form id="claimForm" class="stack-form">
+          <input id="claimPersonId" name="person_id" type="hidden" />
+
+          <label class="field">
+            <span>Your name</span>
+            <input id="claimName" name="name" type="text" autocomplete="name" required />
+          </label>
+
+          <label class="field">
+            <span>Email</span>
+            <input id="claimEmail" name="email" type="email" autocomplete="email" required />
+          </label>
+
+          <label class="field">
+            <span>Message</span>
+            <textarea
+              id="claimMessage"
+              name="message"
+              rows="4"
+              placeholder="Optional note for the host"
+            ></textarea>
+          </label>
+
+          <button id="claimButton" type="submit" class="primary-button">Submit claim</button>
+        </form>
+
+        <p id="claimStatus" class="status-line" aria-live="polite"></p>
+      </section>
+
+      <section id="claimConfirmation" class="portal-card action-card hidden">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Submitted</p>
+            <h2>Your request is in review</h2>
+          </div>
+          <p class="section-copy">
+            The host will review your claim and email you when your gallery is ready.
+          </p>
+        </div>
+
+        <div class="confirmation-card">
+          <p id="claimConfirmationLead" class="confirmation-lead"></p>
+          <dl class="confirmation-details">
+            <div>
+              <dt>Email</dt>
+              <dd id="claimConfirmationEmail">Loading…</dd>
+            </div>
+            <div>
+              <dt>Claim</dt>
+              <dd id="claimConfirmationId">Loading…</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
       <section class="portal-card status-card">
         <h2>Portal Status</h2>
         <dl id="portalStatus">

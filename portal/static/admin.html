@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Face Gallery Admin</title>
+    <meta
+      name="description"
+      content="Review guest claim requests and approve or reject access to the gallery."
+    />
+    <link rel="stylesheet" href="/portal.css" />
+  </head>
+  <body>
+    <main class="portal-shell">
+      <section class="hero">
+        <p class="eyebrow">Face Gallery Admin</p>
+        <h1 id="eventName">Loading event…</h1>
+        <p class="lede" id="eventMeta">
+          Review pending claim requests and deliver gallery access after approval.
+        </p>
+      </section>
+
+      <section class="portal-card action-card">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Admin</p>
+            <h2>Review claim requests</h2>
+          </div>
+          <p class="section-copy">
+            Enter the admin token to load pending requests and approve or reject them in-browser.
+          </p>
+        </div>
+
+        <form id="adminForm" class="stack-form">
+          <label class="field">
+            <span>Admin token</span>
+            <input id="adminToken" name="admin_token" type="password" autocomplete="off" required />
+          </label>
+          <button id="adminLoadButton" type="submit" class="primary-button">Load claims</button>
+        </form>
+
+        <p id="adminStatus" class="status-line" aria-live="polite"></p>
+
+        <div id="adminFilters" class="filter-bar hidden">
+          <button type="button" class="filter-chip is-active" data-status="pending">Pending</button>
+          <button type="button" class="filter-chip" data-status="approved">Approved</button>
+          <button type="button" class="filter-chip" data-status="rejected">Rejected</button>
+          <button type="button" class="filter-chip" data-status="all">All</button>
+        </div>
+
+        <div id="adminClaims" class="claims-list hidden"></div>
+      </section>
+
+      <section class="portal-card status-card">
+        <h2>Portal Status</h2>
+        <dl id="portalStatus">
+          <div>
+            <dt>Bundle</dt>
+            <dd>Loading…</dd>
+          </div>
+          <div>
+            <dt>Collection</dt>
+            <dd>Loading…</dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <script src="/admin.js"></script>
+  </body>
+</html>

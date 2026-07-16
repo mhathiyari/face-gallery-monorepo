@@ -32,6 +32,8 @@ So I built Face Gallery. It uses the same caliber of face recognition models tha
 - **Search by Photo** — Upload a face, find every photo of that person
 - **Google Drive Sharing** — Optionally share organized albums with family
 
+> **New here?** [docs/workflow.html](docs/workflow.html) is a prettier, illustrated version of this guide — open it in a browser for step-by-step diagrams of the whole pipeline (sorting, browsing, Drive sharing, and the guest portal).
+
 ## Quick Start
 
 ### Option 1: pip install (Recommended)
@@ -72,6 +74,29 @@ make run           # python frontend/app.py
 ```
 
 Open http://localhost:5050 in your browser.
+
+### Sort Your First Folder
+
+Once installed (any option above), turning a folder of photos into one folder per person is two commands:
+
+```bash
+face-gallery sort ~/Photos/party ~/Photos/sorted   # scan, detect faces, cluster by person
+face-gallery serve                                 # browse the result at http://localhost:5050
+```
+
+- First argument: the folder of raw, unsorted photos.
+- Second argument: where the sorted `person_000/`, `person_001/`, ... folders get created (as symlinks back to the originals — no extra disk space used).
+- Open the web UI, click **Add Collection**, and point it at the sorted folder to browse.
+
+**Don't want to touch the web UI or any settings at all?** You only need the first command:
+
+```bash
+face-gallery sort ~/Photos/messy-album ~/Photos/sorted
+```
+
+When it finishes, just open `~/Photos/sorted` in Finder/Explorer — each `person_###` folder already contains shortcuts to that person's photos. No config file, no account, no browser required.
+
+If people get merged or split incorrectly, adjust `--eps` (lower = stricter matching, higher = looser) — see [Configuration](#configuration) below, or the illustrated version of this walkthrough in [docs/workflow.html](docs/workflow.html).
 
 ## CLI Usage
 
@@ -281,6 +306,16 @@ Key settings:
 - **`security.root_dir`**: Root directory for file access (default `"~"`)
 
 See [config/README.md](config/README.md) for all options.
+
+## Documentation
+
+- [docs/workflow.html](docs/workflow.html) — **prettier, illustrated walkthrough** — open in a browser for diagrams of the full pipeline (recommended starting point)
+- [docs/README.md](docs/README.md) — docs index
+- [docs/GOOGLE_DRIVE_SETUP.md](docs/GOOGLE_DRIVE_SETUP.md) — current Drive setup and upload workflow
+- [docs/AUTH_MODEL.md](docs/AUTH_MODEL.md) — local vs VPS credential model
+- [docs/PORTAL_SYSTEM_OVERVIEW.md](docs/PORTAL_SYSTEM_OVERVIEW.md) — high-level architecture and workflow diagrams
+- [docs/GALLERY_PORTAL_ARCHITECTURE.md](docs/GALLERY_PORTAL_ARCHITECTURE.md) — portal architecture details
+- [docs/GALLERY_PORTAL_STATUS.md](docs/GALLERY_PORTAL_STATUS.md) — implemented vs pending portal work
 
 ## Performance
 

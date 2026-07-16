@@ -43,6 +43,10 @@ def create_app(
     def index() -> Any:
         return send_from_directory(app.static_folder, "index.html")
 
+    @app.get("/admin")
+    def admin_index() -> Any:
+        return send_from_directory(app.static_folder, "admin.html")
+
     @app.get("/api/health")
     def health() -> Any:
         config: PortalConfig = app.config["PORTAL_CONFIG"]

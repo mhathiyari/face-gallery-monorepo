@@ -10,6 +10,7 @@ Face Gallery now has two layers:
 The portal is designed so that full-resolution event photos do **not** need to live on the portal server.
 
 For the credential and deployment split between the local machine and the hosted portal, see [AUTH_MODEL.md](./AUTH_MODEL.md).
+For a shorter high-level system diagram and workflow summary, see [PORTAL_SYSTEM_OVERVIEW.md](./PORTAL_SYSTEM_OVERVIEW.md).
 
 ## Current Architecture
 
